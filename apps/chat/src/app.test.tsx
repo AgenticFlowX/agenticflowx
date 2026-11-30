@@ -810,7 +810,7 @@ describe("chat App", () => {
       ).toHaveTextContent("GPT-5.4 - Medium");
       expect(screen.getByRole("button", { name: "Mention file" })).toBeInTheDocument();
       expect(screen.getByRole("switch", { name: "journal.md" })).toBeChecked();
-      expect(screen.getByText("journal.md")).toHaveClass("hidden", "@[260px]:inline");
+      expect(screen.getByText("journal.md")).toHaveClass("hidden", "@[440px]:inline");
       expect(screen.getByText("|")).toHaveClass("hidden", "@[260px]:inline");
 
       const send = transport.send as ReturnType<typeof vi.fn>;

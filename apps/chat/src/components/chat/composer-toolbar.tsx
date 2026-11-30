@@ -353,7 +353,7 @@ function ActiveFileContextToggle({
               )}
             />
           </span>
-          <span className="hidden min-w-0 max-w-[7rem] truncate font-mono text-[10px] tracking-tight @[260px]:inline">
+          <span className="hidden min-w-0 max-w-[7rem] truncate font-mono text-[10px] tracking-tight @[440px]:inline">
             {fileName}
           </span>
         </button>
