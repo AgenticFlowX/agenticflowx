@@ -133,6 +133,38 @@ describe("ComposerInput", () => {
     expect("isComposing" in event.nativeEvent).toBe(true);
   });
 
+  it("hands pasted and dropped images to the parent and leaves text paste alone", () => {
+    const onImageFiles = vi.fn();
+    render(
+      <ComposerInput
+        workspaceMode="code"
+        draft=""
+        onChange={vi.fn()}
+        onKeyDown={vi.fn()}
+        placeholder="Ask AFX"
+        disabled={false}
+        isSystemCommand={false}
+        onImageFiles={onImageFiles}
+      >
+        <button type="button">Send</button>
+      </ComposerInput>,
+    );
+    const image = new File([new Uint8Array([1])], "shot.png", { type: "image/png" });
+    const text = new File(["x"], "a.txt", { type: "text/plain" });
+    const textarea = screen.getByLabelText("Chat composer");
+
+    fireEvent.paste(textarea, { clipboardData: { files: [image, text], types: ["Files"] } });
+    expect(onImageFiles).toHaveBeenLastCalledWith([image]);
+
+    fireEvent.paste(textarea, { clipboardData: { files: [], types: ["text/plain"] } });
+    expect(onImageFiles).toHaveBeenCalledTimes(1);
+
+    fireEvent.drop(screen.getByRole("form", { name: "Compose message" }), {
+      dataTransfer: { files: [image], types: ["Files"] },
+    });
+    expect(onImageFiles).toHaveBeenCalledTimes(2);
+  });
+
   it("builds state-aware placeholders", () => {
     expect(
       getComposerPlaceholder({

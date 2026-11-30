@@ -700,6 +700,7 @@ export function ChatWindow({
               disabled={isComposerDisabled}
               isSystemCommand={isSystemCommand}
               describedBy={COMPOSER_FOOTER_HINT_ID}
+              onImageFiles={actions.attachImageFiles}
               helpers={
                 <>
                   {chatWindowFlags.slashCommandPopover ? (

@@ -4,7 +4,14 @@
  * @see docs/specs/216-app-chat-window-componentization/design.md [DES-FILES] [DES-A11Y]
  * @see docs/specs/211-app-chat-composer/design.md [DES-COMPOSER-KEYS] [DES-COMPOSER-HELPERS]
  */
-import type { ChangeEvent, KeyboardEvent, ReactNode } from "react";
+import {
+  type ChangeEvent,
+  type ClipboardEvent,
+  type DragEvent,
+  type KeyboardEvent,
+  type ReactNode,
+  useState,
+} from "react";
 
 import type { WorkspaceMode } from "@afx/shared";
 import { InputGroup, InputGroupAddon, InputGroupTextarea } from "@afx/ui/components/input-group";
@@ -19,7 +26,13 @@ export interface ComposerInputProps {
   isSystemCommand: boolean;
   describedBy?: string;
   helpers?: ReactNode;
+  /** Receives image files pasted or dropped into the composer. */
+  onImageFiles?: (files: File[]) => void;
   children: ReactNode;
+}
+
+function imageFiles(list: FileList | null | undefined): File[] {
+  return Array.from(list ?? []).filter((file) => file.type.startsWith("image/"));
 }
 
 export function getComposerPlaceholder({
@@ -71,8 +84,33 @@ export function ComposerInput({
   isSystemCommand,
   describedBy,
   helpers,
+  onImageFiles,
   children,
 }: ComposerInputProps) {
+  const [dragActive, setDragActive] = useState(false);
+  const acceptsImages = Boolean(onImageFiles) && !disabled;
+  const handlePaste = (event: ClipboardEvent<HTMLTextAreaElement>) => {
+    if (!acceptsImages) return;
+    const files = imageFiles(event.clipboardData?.files);
+    if (files.length === 0) return;
+    event.preventDefault();
+    onImageFiles?.(files);
+  };
+  const hasFiles = (event: DragEvent) =>
+    Array.from(event.dataTransfer?.types ?? []).includes("Files");
+  const handleDragOver = (event: DragEvent<HTMLDivElement>) => {
+    if (!acceptsImages || !hasFiles(event)) return;
+    event.preventDefault();
+    if (!dragActive) setDragActive(true);
+  };
+  const handleDrop = (event: DragEvent<HTMLDivElement>) => {
+    setDragActive(false);
+    if (!acceptsImages) return;
+    const files = imageFiles(event.dataTransfer?.files);
+    if (files.length === 0) return;
+    event.preventDefault();
+    onImageFiles?.(files);
+  };
   return (
     <>
       {helpers}
@@ -80,7 +118,11 @@ export function ComposerInput({
         role="form"
         aria-label="Compose message"
         data-workspace-mode={workspaceMode}
-        className="afx-surface-composer @container h-auto flex-col items-stretch"
+        data-drag-active={dragActive || undefined}
+        className="afx-surface-composer @container h-auto flex-col items-stretch data-[drag-active]:ring-2 data-[drag-active]:ring-afx-brand/50"
+        onDragOver={handleDragOver}
+        onDragLeave={() => setDragActive(false)}
+        onDrop={handleDrop}
       >
         <InputGroupTextarea
           id="afx-chat-composer"
@@ -89,6 +131,7 @@ export function ComposerInput({
           value={draft}
           onChange={onChange}
           onKeyDown={onKeyDown}
+          onPaste={handlePaste}
           placeholder={placeholder}
           disabled={disabled}
           rows={1}

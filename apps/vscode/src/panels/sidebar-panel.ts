@@ -2343,6 +2343,16 @@ export function createSidebarPanel(deps: SidebarPanelDeps): SidebarPanelProvider
         void handleSelectImages(msg.requestId);
         return;
       }
+      case "chat/pasteImages": {
+        const images = Array.isArray(msg.images)
+          ? msg.images.filter(
+              (image): image is { name: string; dataBase64: string } =>
+                typeof image?.name === "string" && typeof image?.dataBase64 === "string",
+            )
+          : [];
+        handlePasteImages(msg.requestId, images);
+        return;
+      }
       case "chat/discardImages": {
         handleDiscardImages(msg.requestId, msg.imageAttachmentIds);
         return;
@@ -3522,6 +3532,43 @@ export function createSidebarPanel(deps: SidebarPanelDeps): SidebarPanelProvider
       log.error("selectImages failed", err instanceof Error ? err : undefined);
       post({ type: "chat/imagesSelected", requestId, ok: false, attachments: [], error: message });
     }
+  }
+
+  function handlePasteImages(
+    requestId: string,
+    images: ReadonlyArray<{ name: string; dataBase64: string }>,
+  ): void {
+    if (images.length > CHAT_IMAGE_MAX_ATTACHMENTS) {
+      post({
+        type: "chat/toast",
+        tone: "info",
+        message: `Only the first ${CHAT_IMAGE_MAX_ATTACHMENTS} images were attached.`,
+      });
+    }
+    const attachments: StagedImageAttachment[] = [];
+    const failures: string[] = [];
+    for (const image of images.slice(0, CHAT_IMAGE_MAX_ATTACHMENTS)) {
+      try {
+        attachments.push(stageChatImageBytes(image.name, Buffer.from(image.dataBase64, "base64")));
+      } catch (err) {
+        failures.push(err instanceof Error ? err.message : String(err));
+      }
+    }
+    for (const attachment of attachments) stagedImageAttachments.set(attachment.id, attachment);
+    if (failures.length > 0)
+      post({ type: "chat/toast", tone: "error", message: failures.join(" ") });
+    post({
+      type: "chat/imagesSelected",
+      requestId,
+      ok: true,
+      attachments: attachments.map(({ id, name, mediaType, byteLength }) => ({
+        id,
+        kind: "image",
+        name,
+        mediaType,
+        byteLength,
+      })),
+    });
   }
 
   function handleDiscardImages(requestId: string, imageAttachmentIds: readonly string[]): void {
@@ -5041,15 +5088,20 @@ async function readChatImageAttachment(uri: vscode.Uri): Promise<StagedImageAtta
     throw new Error(`${path.basename(uri.fsPath || uri.path)} is larger than 8 MB.`);
   }
   const bytes = await vscode.workspace.fs.readFile(uri);
+  return stageChatImageBytes(path.basename(uri.fsPath || uri.path), bytes);
+}
+
+/** Validates image bytes from a file or the clipboard and stages them for send. */
+function stageChatImageBytes(fileName: string, bytes: Uint8Array): StagedImageAttachment {
+  const name = path.basename(fileName) || "image";
   if (bytes.byteLength > CHAT_IMAGE_MAX_BYTES) {
-    throw new Error(`${path.basename(uri.fsPath || uri.path)} is larger than 8 MB.`);
+    throw new Error(`${name} is larger than 8 MB.`);
   }
   const mediaType = detectImageMediaType(bytes);
   if (!mediaType) {
-    throw new Error(`${path.basename(uri.fsPath || uri.path)} is not a supported image.`);
+    throw new Error(`${name} is not a supported image.`);
   }
   const id = cryptoRandom();
-  const name = path.basename(uri.fsPath || uri.path) || "image";
   return {
     id,
     name,

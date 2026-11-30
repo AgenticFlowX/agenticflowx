@@ -280,6 +280,8 @@ export interface ChatControllerActions {
   setIntentMinimized: (minimized: boolean) => void;
   setThinkingLevel: (level: ThinkingLevel) => void;
   selectImages: () => void;
+  /** Stages image files pasted or dropped into the composer. */
+  attachImageFiles: (files: readonly File[]) => void;
   removeImageAttachment: (id: string) => void;
   dispatchHostAction: (action: "tasks.signOff", uri: string) => void;
 
@@ -1581,6 +1583,42 @@ export function useChatController({
     bridgeSend({ type: "chat/selectImages", requestId });
   });
 
+  const attachImageFiles = useStableCallback((files: readonly File[]) => {
+    const images = files.filter((file) => file.type.startsWith("image/"));
+    if (images.length === 0) return;
+    const requestId = createChatUid();
+    pendingImageSelectRef.current = requestId;
+    void Promise.all(
+      images.slice(0, 4).map(
+        (file) =>
+          new Promise<{ name: string; dataBase64: string } | null>((resolve) => {
+            const reader = new FileReader();
+            reader.onload = () => {
+              const result = typeof reader.result === "string" ? reader.result : "";
+              const comma = result.indexOf(",");
+              resolve(
+                comma >= 0
+                  ? { name: file.name || "pasted-image.png", dataBase64: result.slice(comma + 1) }
+                  : null,
+              );
+            };
+            reader.onerror = () => resolve(null);
+            reader.readAsDataURL(file);
+          }),
+      ),
+    ).then((read) => {
+      if (pendingImageSelectRef.current !== requestId) return;
+      const ready = read.filter((item): item is { name: string; dataBase64: string } => !!item);
+      if (images.length > 4) toast.info("Only the first 4 images were attached.");
+      if (ready.length === 0) {
+        pendingImageSelectRef.current = null;
+        toast.error("Image attach failed", "The pasted image could not be read.");
+        return;
+      }
+      bridgeSend({ type: "chat/pasteImages", requestId, images: ready });
+    });
+  });
+
   const removeImageAttachment = useStableCallback((id: string) => {
     setImageAttachments((current) => current.filter((item) => item.id !== id));
     bridgeSend({
@@ -2121,6 +2159,7 @@ export function useChatController({
       setIntentMinimized,
       setThinkingLevel,
       selectImages,
+      attachImageFiles,
       removeImageAttachment,
       dispatchHostAction,
       submit,
@@ -2181,6 +2220,7 @@ export function useChatController({
       setOnboardingFlag,
       setThinkingLevel,
       selectImages,
+      attachImageFiles,
       startCompact,
       startNewSession,
       submit,

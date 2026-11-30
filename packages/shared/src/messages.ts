@@ -773,6 +773,18 @@ export type ChatToAgent =
    * The host returns opaque attachment IDs; absolute file paths never enter the webview.
    */
   | { type: "chat/selectImages"; requestId: string }
+  /**
+   * Stage images pasted or dropped into the composer. The host applies the
+   * same size, type and count limits as `chat/selectImages`.
+   *
+   * @see docs/specs/211-app-chat-composer/spec.md [FR-3]
+   * @see docs/specs/211-app-chat-composer/design.md [DES-COMPOSER-HELPERS]
+   */
+  | {
+      type: "chat/pasteImages";
+      requestId: string;
+      images: Array<{ name: string; dataBase64: string }>;
+    }
   /** Drop staged image payloads no longer referenced by the webview composer. */
   | { type: "chat/discardImages"; requestId: string; imageAttachmentIds: string[] }
   /**

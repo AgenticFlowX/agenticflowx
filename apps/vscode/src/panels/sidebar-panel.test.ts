@@ -3224,6 +3224,36 @@ describe("sidebar-panel host bridge", () => {
     expect(commands?.some((command) => command.name.includes("afx-blueprint"))).toBe(false);
   });
 
+  it("stages pasted images with the picker's type check and rejects non-images", async () => {
+    const { inbound, postMessage } = setupWithView();
+    const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).toString("base64");
+    inbound.fire({
+      type: "chat/pasteImages",
+      requestId: "paste-1",
+      images: [
+        { name: "screenshot.png", dataBase64: png },
+        { name: "notes.txt", dataBase64: Buffer.from("hello").toString("base64") },
+      ],
+    });
+    await flushAsyncWork(2);
+
+    expect(postMessage).toHaveBeenCalledWith({
+      type: "chat/imagesSelected",
+      requestId: "paste-1",
+      ok: true,
+      attachments: [
+        expect.objectContaining({ kind: "image", name: "screenshot.png", mediaType: "image/png" }),
+      ],
+    });
+    expect(postMessage).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: "chat/toast",
+        tone: "error",
+        message: "notes.txt is not a supported image.",
+      }),
+    );
+  });
+
   it("stages selected images under opaque ids and passes image payloads on chat/send", async () => {
     const imageUri = vscode.Uri.file("/private/user/secret/diagram.png");
     vi.spyOn(vscode.window, "showOpenDialog").mockResolvedValue([imageUri]);
