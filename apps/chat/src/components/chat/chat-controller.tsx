@@ -355,6 +355,8 @@ export interface ComposerActivitySlice {
   enabled: boolean;
   thinking: string | null;
   isStreaming: boolean;
+  /** Latest running tool in the newest assistant message. */
+  activeTool: ChatToolView | null;
   isSystemCommand: (draft: string) => boolean;
 }
 
@@ -1716,14 +1718,31 @@ export function useChatController({
     ],
   );
 
+  const activeTool = useMemo<ChatToolView | null>(() => {
+    if (!isStreaming) return null;
+    for (let index = messages.length - 1; index >= 0; index -= 1) {
+      const item = messages[index];
+      if (!item || item.role === "user") return null;
+      if (item.role !== "assistant") continue;
+      const tools = item.tools ?? [];
+      for (let toolIndex = tools.length - 1; toolIndex >= 0; toolIndex -= 1) {
+        const tool = tools[toolIndex];
+        if (tool?.status === "running") return tool;
+      }
+      return null;
+    }
+    return null;
+  }, [isStreaming, messages]);
+
   const composerActivitySlice = useMemo<ComposerActivitySlice>(
     () => ({
       enabled: mergedFlags.composerActivityBar,
       thinking,
       isStreaming,
+      activeTool,
       isSystemCommand: (draft: string) => draft.startsWith("!"),
     }),
-    [isStreaming, mergedFlags.composerActivityBar, thinking],
+    [activeTool, isStreaming, mergedFlags.composerActivityBar, thinking],
   );
 
   const composerSlice = useMemo<ComposerSlice>(

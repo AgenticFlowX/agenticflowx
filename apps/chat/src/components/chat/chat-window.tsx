@@ -674,6 +674,7 @@ export function ChatWindow({
           thinking={slices.composerActivity.thinking}
           isStreaming={slices.composerActivity.isStreaming}
           isSystemCommand={isSystemCommand}
+          activeTool={slices.composerActivity.activeTool}
         />
       ) : null}
 
