@@ -735,9 +735,13 @@ export function ChatWindow({
                 thinkingLevel={slices.composer.thinkingLevel}
                 availableThinkingLevels={slices.composer.availableThinkingLevels}
                 workspaceMode={slices.composer.workspaceMode}
-                includeActiveFileContext={slices.composer.includeActiveFileContext}
-                activeFileDisplayName={slices.composer.activeFileDisplayName}
-                activeFileDisplayPath={slices.composer.activeFileDisplayPath}
+                fileContext={{
+                  hasFile: slices.composer.hasActiveFile,
+                  enabled: slices.composer.includeActiveFileContext,
+                  name: slices.composer.activeFileDisplayName,
+                  path: slices.composer.activeFileDisplayPath,
+                  onToggle: handleToggleActiveFileContext,
+                }}
                 customProviderLabels={slices.composer.customProviderLabels}
                 onOpenMentionPicker={openMentionPicker}
                 onOpenAttachmentPicker={actions.selectImages}
@@ -745,7 +749,6 @@ export function ChatWindow({
                 onSelectThinkingLevel={actions.setThinkingLevel}
                 onOpenSettings={onOpenSettings}
                 onWorkspaceModeChange={actions.setMode}
-                onToggleActiveFileContext={handleToggleActiveFileContext}
               />
               <ComposerActions
                 disabled={isComposerDisabled}

@@ -150,14 +150,9 @@ export function ModelCombobox({
               )}
             >
               <Brain className="shrink-0 text-afx-brand-soft" />
-              <span className="hidden min-w-0 max-w-[7.5rem] truncate font-mono text-[10px] @[260px]:inline">
+              <span className="hidden min-w-0 max-w-[9rem] truncate font-mono text-[10px] @[260px]:inline">
                 {triggerLabel}
               </span>
-              {selectedMethodLabel ? (
-                <span className="hidden h-4 max-w-[4.5rem] shrink-0 items-center truncate border border-border/70 px-1 font-mono text-[9px] uppercase text-muted-foreground @[340px]:inline-flex">
-                  {formatMethodChip(displayModel)}
-                </span>
-              ) : null}
               <ChevronDown className="hidden shrink-0 text-muted-foreground @[260px]:block" />
             </button>
           </PopoverTrigger>
@@ -313,12 +308,22 @@ function renderModelItem(
   );
 }
 
+const SHORT_THINKING_LABELS: Readonly<Record<string, string>> = {
+  Minimal: "Min",
+  Medium: "Med",
+  "Extra High": "XHigh",
+};
+
+/**
+ * Compact trigger label, e.g. "Opus 4 · Med". The vendor prefix "Claude" is
+ * dropped because the full name and method stay in the tooltip and menu.
+ */
 function formatComposerSelectionLabel(
   model: Pick<AgentModel, "name" | "id"> | null | undefined,
   thinkingLabel: string,
 ): string {
-  const modelLabel = model ? formatModelName(model) : "Select model";
-  return `${modelLabel} - ${thinkingLabel}`;
+  const modelLabel = model ? formatModelName(model).replace(/^Claude\s+/i, "") : "Select model";
+  return `${modelLabel} · ${SHORT_THINKING_LABELS[thinkingLabel] ?? thinkingLabel}`;
 }
 
 function getModelKey(

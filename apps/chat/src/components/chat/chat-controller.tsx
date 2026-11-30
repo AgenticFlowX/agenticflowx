@@ -379,6 +379,8 @@ export interface ComposerSlice {
   availableThinkingLevels: readonly ThinkingLevel[] | undefined;
   attachments: readonly ChatImageAttachmentView[];
   includeActiveFileContext: boolean;
+  /** True when an editor file is open and can be offered as context. */
+  hasActiveFile: boolean;
   activeFileDisplayName: string;
   activeFileDisplayPath: string;
   customProviderLabels: Readonly<Record<string, string>>;
@@ -1763,6 +1765,7 @@ export function useChatController({
       availableThinkingLevels: runtime.availableThinkingLevels,
       attachments: imageAttachments,
       includeActiveFileContext,
+      hasActiveFile: activeFileContext != null,
       activeFileDisplayName,
       activeFileDisplayPath,
       customProviderLabels,
@@ -1773,6 +1776,7 @@ export function useChatController({
       rpcEnabled,
     }),
     [
+      activeFileContext,
       activeFileDisplayName,
       activeFileDisplayPath,
       agentStatus.model,

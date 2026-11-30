@@ -1,9 +1,9 @@
 /**
- * ChatMemoryMenuButton — shared one-click Memory menu for chat chrome.
+ * ChatMemoryMenuButton — shared one-click session Notes menu for chat chrome.
  *
  * Used by `chat.tsx` in both the top status bar and composer action row:
  *
- *   [Archive Memory v]
+ *   [NotebookPen Notes v]
  *
  * Save/Load/History/Impact and session commands all live in the same dropdown,
  * matching the compact model selector pattern in the composer.
@@ -13,7 +13,7 @@
  */
 import type { MouseEventHandler } from "react";
 
-import { Archive, ChevronDown } from "lucide-react";
+import { ChevronDown, NotebookPen } from "lucide-react";
 
 import { Button } from "@afx/ui/components/button";
 import { DropdownMenu, DropdownMenuTrigger } from "@afx/ui/components/dropdown-menu";
@@ -56,7 +56,7 @@ export function ChatMemoryMenuButton({
     : undefined;
   const buttonClass =
     size === "composer"
-      ? "h-7 min-w-7 gap-1 px-1.5 font-mono text-[10px] tracking-tight text-muted-foreground/80 [&_svg]:size-3.5"
+      ? "h-7 min-w-7 gap-1 px-1.5 font-mono text-[10px] tracking-tight text-foreground/85 [&_svg]:size-3.5"
       : "h-5 gap-0.5 px-1 text-muted-foreground/75 [&_svg]:size-3";
   const buttonSize = size === "composer" ? "sm" : "xs";
 
@@ -71,19 +71,23 @@ export function ChatMemoryMenuButton({
                 variant="ghost"
                 size={buttonSize}
                 disabled={disabled}
-                aria-label="Open memory menu"
+                aria-label="Open session notes menu"
                 onMouseDown={onMouseDown}
                 className={cn("cn-button min-w-0 max-w-full shrink-0", buttonClass)}
                 data-testid="chat-memory-menu-button"
               >
-                <Archive className="shrink-0 text-afx-brand-soft" aria-hidden />
+                <NotebookPen className="shrink-0 text-afx-brand-soft" aria-hidden />
                 <span
                   className={cn(
                     "min-w-0 truncate",
-                    size === "tiny" ? "sr-only" : "hidden @[260px]:inline",
+                    size === "tiny"
+                      ? "sr-only"
+                      : size === "composer"
+                        ? "hidden @[460px]:inline"
+                        : "hidden @[260px]:inline",
                   )}
                 >
-                  Memory
+                  Notes
                 </span>
                 <ChevronDown
                   className={cn(
@@ -96,7 +100,7 @@ export function ChatMemoryMenuButton({
             </DropdownMenuTrigger>
           </TooltipTrigger>
           <TooltipContent side={side} align={align} className="max-w-[220px] text-left">
-            Session memory + discussion log.
+            Session notes and discussion log: note, log, recap, promote, capture.
           </TooltipContent>
         </Tooltip>
         <MemoryDropdownContent onSelect={onSelect} side={side} align={align} />

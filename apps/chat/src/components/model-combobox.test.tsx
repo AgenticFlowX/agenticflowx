@@ -28,7 +28,7 @@ const MODELS: AgentModel[] = [
 ];
 
 describe("ModelCombobox", () => {
-  it("shows the selected model and method in the compact trigger", async () => {
+  it("shows the selected model and thinking level in the compact trigger", async () => {
     const user = userEvent.setup();
 
     render(
@@ -47,8 +47,8 @@ describe("ModelCombobox", () => {
       name: "Model: Kimi K2.6 (Moonshot Open). Method: API. Thinking level: High",
     });
 
-    expect(trigger).toHaveTextContent("Kimi K2.6 (Moonshot Open) - High");
-    expect(trigger).toHaveTextContent("API");
+    expect(trigger).toHaveTextContent("Kimi K2.6 (Moonshot Open) · High");
+    expect(trigger.textContent).not.toContain("API");
 
     await user.hover(trigger);
 

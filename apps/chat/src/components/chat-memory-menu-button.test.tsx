@@ -16,7 +16,7 @@ describe("ChatMemoryMenuButton", () => {
 
     render(<ChatMemoryMenuButton onSelect={vi.fn()} />);
 
-    await user.click(screen.getByRole("button", { name: "Open memory menu" }));
+    await user.click(screen.getByRole("button", { name: "Open session notes menu" }));
 
     expect(await screen.findByText("SESSION MEMORY")).toBeInTheDocument();
     expect(screen.getByText("/afx-context save")).toBeInTheDocument();
@@ -30,7 +30,7 @@ describe("ChatMemoryMenuButton", () => {
 
     render(<ChatMemoryMenuButton onSelect={onSelect} />);
 
-    await user.click(screen.getByRole("button", { name: "Open memory menu" }));
+    await user.click(screen.getByRole("button", { name: "Open session notes menu" }));
     await user.click(
       await screen.findByRole("menuitem", { name: /Save: \/afx-context save Draft first/i }),
     );
@@ -41,12 +41,12 @@ describe("ChatMemoryMenuButton", () => {
   it("uses the quiet model-selector treatment in the composer toolbar", async () => {
     render(<ChatMemoryMenuButton onSelect={vi.fn()} size="composer" />);
 
-    const menuButton = screen.getByRole("button", { name: "Open memory menu" });
+    const menuButton = screen.getByRole("button", { name: "Open session notes menu" });
 
     expect(screen.getAllByRole("button")).toHaveLength(1);
     expect(menuButton).toHaveAttribute("data-variant", "ghost");
     expect(menuButton).toHaveClass("font-mono");
     expect(menuButton.className).not.toContain("border-border");
-    expect(menuButton).toHaveTextContent("Memory");
+    expect(menuButton).toHaveTextContent("Notes");
   });
 });

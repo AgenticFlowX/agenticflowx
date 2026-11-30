@@ -435,7 +435,7 @@ test.describe("Spec mode UX (FR-11 / FR-14 / FR-8)", () => {
     // single-source content per
     //   @see docs/specs/211-app-chat-composer/design.md [DES-COMPOSER-COMPONENT-STRIP]
     // (rendered via the shared MemoryDropdown component).
-    const memoryTriggers = page.getByRole("button", { name: "Open memory menu" });
+    const memoryTriggers = page.getByRole("button", { name: "Open session notes menu" });
     await expect(memoryTriggers).toHaveCount(2);
 
     await memoryTriggers.last().click();

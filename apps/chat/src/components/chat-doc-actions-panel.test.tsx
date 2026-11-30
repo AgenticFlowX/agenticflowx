@@ -1117,7 +1117,7 @@ describe("ChatDocActionsPanelBody", () => {
 
     render(<ChatDocActionsPanelHeaderExtras onMemorySelect={onMemorySelect} />);
 
-    const triggers = screen.getAllByRole("button", { name: "Open memory menu" });
+    const triggers = screen.getAllByRole("button", { name: "Open session notes menu" });
     expect(triggers).toHaveLength(1);
 
     await user.click(triggers[0]);
@@ -1148,11 +1148,13 @@ describe("ChatDocActionsPanelBody", () => {
         onOpenFile={vi.fn()}
       />,
     );
-    expect(screen.queryByRole("button", { name: "Open memory menu" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Open session notes menu" }),
+    ).not.toBeInTheDocument();
 
     // Header extras renders the memory trigger when the callback is wired.
     rerender(<ChatDocActionsPanelHeaderExtras onMemorySelect={vi.fn()} />);
-    expect(screen.getByRole("button", { name: "Open memory menu" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Open session notes menu" })).toBeInTheDocument();
   });
 
   it("uses the canonical compact action set in non-Spec mode (research)", () => {
@@ -1345,7 +1347,7 @@ describe("ChatDocActionsPanelBody", () => {
     );
 
     const stepper = screen.getByTestId("spec-stepper");
-    const memoryInsideStepper = stepper.querySelector('[aria-label="Open memory menu"]');
+    const memoryInsideStepper = stepper.querySelector('[aria-label="Open session notes menu"]');
     expect(memoryInsideStepper).toBeNull();
   });
 

@@ -170,16 +170,20 @@ describe("ModelCombobox segmentation (Phase 5)", () => {
       "Local",
       sdkModel({ provider: "ollama", id: "llama3", name: "Llama 3", authMethod: "local" }),
     ],
-  ])("renders the %s trigger method chip as %s", async (_method, chip, model) => {
-    renderCombobox([model], model);
-    const trigger = screen.getByRole("button", { name: new RegExp(model.name) });
-    expect(trigger).toHaveTextContent(chip);
-  });
+  ])(
+    "names the %s method as %s without showing it in the compact trigger",
+    async (_method, chip, model) => {
+      renderCombobox([model], model);
+      const trigger = screen.getByRole("button", { name: new RegExp(model.name) });
+      expect(trigger).toHaveAccessibleName(expect.stringContaining(`Method: ${chip}.`));
+      expect(trigger.textContent).not.toMatch(new RegExp(`\\b${chip}\\b`));
+    },
+  );
 
-  it("labels the external trigger with the instance label rather than a method chip", () => {
+  it("names the external trigger by its instance label", () => {
     const external = ALL_SEGMENTS[3];
     renderCombobox([external], external);
     const trigger = screen.getByRole("button", { name: /Pi \(local agent\)/ });
-    expect(trigger).toHaveTextContent("Pi CLI");
+    expect(trigger).toHaveAccessibleName(expect.stringContaining("Method: Pi CLI."));
   });
 });

@@ -807,11 +807,13 @@ describe("chat App", () => {
         screen.getByRole("button", {
           name: "Model: GPT-5.4. Method: API. Thinking level: Medium",
         }),
-      ).toHaveTextContent("GPT-5.4 - Medium");
+      ).toHaveTextContent("GPT-5.4 · Med");
       expect(screen.getByRole("button", { name: "Mention file" })).toBeInTheDocument();
       expect(screen.getByRole("switch", { name: "journal.md" })).toBeChecked();
-      expect(screen.getByText("journal.md")).toHaveClass("hidden", "@[440px]:inline");
-      expect(screen.getByText("|")).toHaveClass("hidden", "@[260px]:inline");
+      expect(screen.getByTestId("composer-file-context")).toHaveTextContent("journal.md");
+      for (const divider of screen.getAllByTestId("composer-toolbar-divider")) {
+        expect(divider).toHaveClass("hidden", "@[260px]:block");
+      }
 
       const send = transport.send as ReturnType<typeof vi.fn>;
       send.mockClear();

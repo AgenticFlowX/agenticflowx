@@ -21,9 +21,8 @@ const model: AgentModel = {
 };
 
 describe("ComposerToolbar", () => {
-  it("renders toolbar controls and dispatches mention/file-context actions", () => {
+  it("renders grouped toolbar controls and dispatches mention/attach actions", () => {
     const onOpenMentionPicker = vi.fn();
-    const onToggleActiveFileContext = vi.fn();
     const onOpenAttachmentPicker = vi.fn();
 
     render(
@@ -34,15 +33,11 @@ describe("ComposerToolbar", () => {
         selectedModel={model}
         thinkingLevel="medium"
         workspaceMode="code"
-        includeActiveFileContext
-        activeFileDisplayName="chat.tsx"
-        activeFileDisplayPath="apps/chat/src/chat.tsx"
         onOpenMentionPicker={onOpenMentionPicker}
         onOpenAttachmentPicker={onOpenAttachmentPicker}
         onSelectModel={vi.fn()}
         onSelectThinkingLevel={vi.fn()}
         onWorkspaceModeChange={vi.fn()}
-        onToggleActiveFileContext={onToggleActiveFileContext}
       />,
     );
 
@@ -52,48 +47,43 @@ describe("ComposerToolbar", () => {
     fireEvent.click(screen.getByRole("button", { name: "Attach image" }));
     expect(onOpenAttachmentPicker).toHaveBeenCalledTimes(1);
 
-    fireEvent.click(screen.getByRole("switch", { name: "chat.tsx" }));
-    expect(onToggleActiveFileContext).toHaveBeenCalledTimes(1);
-
     expect(screen.getByRole("button", { name: /Model: Claude Opus 4/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Workspace mode: Code" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Workspace mode: Code" })).toHaveTextContent(
+      "Code mode",
+    );
+    expect(screen.getAllByTestId("composer-toolbar-divider")).toHaveLength(2);
+    expect(screen.queryByRole("switch")).not.toBeInTheDocument();
   });
 
-  it("moves the active-file context switch thumb with the checked state", () => {
+  it("shows the active file as a toggle chip in the toolbar and hides it without a file", () => {
+    const onToggle = vi.fn();
     const props = {
       isSystemCommand: false,
       disabled: false,
       models: [model],
       selectedModel: model,
       workspaceMode: "code" as const,
-      activeFileDisplayName: "chat.tsx",
-      activeFileDisplayPath: "apps/chat/src/chat.tsx",
       onOpenMentionPicker: vi.fn(),
       onSelectModel: vi.fn(),
       onSelectThinkingLevel: vi.fn(),
       onWorkspaceModeChange: vi.fn(),
-      onToggleActiveFileContext: vi.fn(),
     };
+    const file = { hasFile: true, name: "chat.tsx", path: "apps/chat/src/chat.tsx", onToggle };
+    const { rerender } = render(
+      <ComposerToolbar {...props} fileContext={{ ...file, enabled: true }} />,
+    );
+    const chip = screen.getByRole("switch", { name: "chat.tsx" });
+    expect(chip).toBeChecked();
+    fireEvent.click(chip);
+    expect(onToggle).toHaveBeenCalledTimes(1);
 
-    const { rerender } = render(<ComposerToolbar {...props} includeActiveFileContext />);
+    rerender(<ComposerToolbar {...props} fileContext={{ ...file, enabled: false }} />);
+    expect(screen.getByRole("switch", { name: "chat.tsx" })).not.toBeChecked();
 
-    let toggle = screen.getByRole("switch", { name: "chat.tsx" });
-    let track = toggle.querySelector('[data-slot="switch"]');
-    let thumb = toggle.querySelector('[data-slot="switch-thumb"]');
-    expect(toggle).toHaveAttribute("aria-checked", "true");
-    expect(track).toHaveAttribute("data-state", "checked");
-    expect(track).toHaveClass("bg-primary");
-    expect(thumb).toHaveClass("translate-x-3");
-
-    rerender(<ComposerToolbar {...props} includeActiveFileContext={false} />);
-
-    toggle = screen.getByRole("switch", { name: "chat.tsx" });
-    track = toggle.querySelector('[data-slot="switch"]');
-    thumb = toggle.querySelector('[data-slot="switch-thumb"]');
-    expect(toggle).toHaveAttribute("aria-checked", "false");
-    expect(track).toHaveAttribute("data-state", "unchecked");
-    expect(track).not.toHaveClass("bg-primary");
-    expect(thumb).toHaveClass("translate-x-0");
+    rerender(
+      <ComposerToolbar {...props} fileContext={{ ...file, hasFile: false, enabled: true }} />,
+    );
+    expect(screen.queryByRole("switch")).not.toBeInTheDocument();
   });
 
   it("omits the attachment trigger until a working picker is supplied", () => {
@@ -104,14 +94,10 @@ describe("ComposerToolbar", () => {
         models={[model]}
         selectedModel={model}
         workspaceMode="code"
-        includeActiveFileContext={false}
-        activeFileDisplayName="No active file"
-        activeFileDisplayPath=""
         onOpenMentionPicker={vi.fn()}
         onSelectModel={vi.fn()}
         onSelectThinkingLevel={vi.fn()}
         onWorkspaceModeChange={vi.fn()}
-        onToggleActiveFileContext={vi.fn()}
       />,
     );
 
@@ -129,15 +115,11 @@ describe("ComposerToolbar", () => {
         models={[textOnlyModel]}
         selectedModel={textOnlyModel}
         workspaceMode="code"
-        includeActiveFileContext={false}
-        activeFileDisplayName="No active file"
-        activeFileDisplayPath=""
         onOpenMentionPicker={vi.fn()}
         onOpenAttachmentPicker={onOpenAttachmentPicker}
         onSelectModel={vi.fn()}
         onSelectThinkingLevel={vi.fn()}
         onWorkspaceModeChange={vi.fn()}
-        onToggleActiveFileContext={vi.fn()}
       />,
     );
 
@@ -162,14 +144,10 @@ describe("ComposerToolbar", () => {
         models={[model]}
         selectedModel={model}
         workspaceMode="code"
-        includeActiveFileContext={false}
-        activeFileDisplayName="No active file"
-        activeFileDisplayPath=""
         onOpenMentionPicker={vi.fn()}
         onSelectModel={vi.fn()}
         onSelectThinkingLevel={vi.fn()}
         onWorkspaceModeChange={vi.fn()}
-        onToggleActiveFileContext={vi.fn()}
       />,
     );
 
