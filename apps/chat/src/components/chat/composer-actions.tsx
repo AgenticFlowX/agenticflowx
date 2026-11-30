@@ -11,6 +11,7 @@ import { ArrowUp, Plus, Square, Zap } from "lucide-react";
 import { Button } from "@afx/ui/components/button";
 
 import type { MemoryCatalogItem } from "../../lib/doc-actions";
+import { shortcutLabel } from "../../lib/shortcut-labels";
 import { ChatMemoryMenuButton } from "../chat-memory-menu-button";
 
 export interface ComposerActionsProps {
@@ -75,7 +76,7 @@ export const ComposerActions = memo(function ComposerActions({
                 <Zap className="size-3.5" />
                 <span>Steer</span>
                 <span className="rounded-sm border border-current/20 px-1 font-mono text-[9px] leading-4 opacity-75">
-                  ⌘⏎
+                  {shortcutLabel("mod+enter")}
                 </span>
               </Button>
             </>

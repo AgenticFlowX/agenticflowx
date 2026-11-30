@@ -16,6 +16,8 @@ import {
 import type { WorkspaceMode } from "@afx/shared";
 import { InputGroup, InputGroupAddon, InputGroupTextarea } from "@afx/ui/components/input-group";
 
+import { shortcutLabel } from "../../lib/shortcut-labels";
+
 export interface ComposerInputProps {
   workspaceMode: WorkspaceMode;
   draft: string;
@@ -70,8 +72,8 @@ export function getComposerPlaceholder({
       ? "Spec mode — queue a refinement, validation, or approval question…"
       : "Spec mode — refine specs, evolve designs, or slice tasks…";
   }
-  if (isStreaming) return "Queue a follow-up… (⌘⏎ to steer this turn)";
-  return "Ask AFX about this workspace — ⌘⇧⏎ saves a note";
+  if (isStreaming) return `Queue a follow-up… (${shortcutLabel("mod+enter")} to steer this turn)`;
+  return `Ask AFX about this workspace — ${shortcutLabel("mod+shift+enter")} saves a note`;
 }
 
 export function ComposerInput({

@@ -11,6 +11,8 @@ import { Cpu } from "lucide-react";
 import type { AgentRuntimePhase, WorkspaceMode } from "@afx/shared";
 import { cn } from "@afx/ui/lib/utils";
 
+import { shortcutLabel } from "../../lib/shortcut-labels";
+
 export interface ComposerFooterUsageStats {
   tokens: { input: number; output: number; cacheRead: number; cacheWrite: number; total: number };
   cost: number;
@@ -49,11 +51,15 @@ export const ComposerFooter = memo(function ComposerFooter({
   workspaceMode,
   intentLabel,
 }: ComposerFooterProps) {
+  const enter = shortcutLabel("enter");
+  const steer = shortcutLabel("mod+enter");
+  const note = shortcutLabel("mod+shift+enter");
+  const switchMode = shortcutLabel("mod+shift+m");
   const hint =
     workspaceMode === "explore"
-      ? "Read-only / Safe · ⌘⇧M to switch"
+      ? `Read-only / Safe · ${switchMode} to switch`
       : workspaceMode === "spec"
-        ? "Planning / Docs only · ⌘⇧M to switch"
+        ? `Planning / Docs only · ${switchMode} to switch`
         : isSystemCommand
           ? "⚠ Shell · output is local only"
           : isCheckingAgent
@@ -65,8 +71,15 @@ export const ComposerFooter = memo(function ComposerFooter({
               : runtimeUnavailable
                 ? "Connection recovery is required before sending."
                 : isStreaming
-                  ? "⏎ follow-up · ⌘⏎ steer · ⌘⇧⏎ note · ↑ history"
-                  : "⏎ follow-up · ⌘⏎ steer · idle: ⏎ send · ⌘⇧⏎ note · ↑ history";
+                  ? `${enter} follow-up · ${steer} steer · ${note} note · ↑ history`
+                  : `${enter} follow-up · ${steer} steer · idle: ${enter} send · ${note} note · ↑ history`;
+  const shortHint = isStreaming ? `${enter} queue · ${steer} steer` : `${enter} send`;
+  const showShortHint =
+    workspaceMode === "code" &&
+    !isSystemCommand &&
+    !isCheckingAgent &&
+    !runtimeUnconfigured &&
+    !runtimeUnavailable;
 
   const displayHint = intentLabel ? appendIntentHint(hint, intentLabel) : hint;
 
@@ -112,6 +125,14 @@ export const ComposerFooter = memo(function ComposerFooter({
       >
         {displayHint}
       </span>
+      {showShortHint ? (
+        <span
+          aria-hidden
+          className="min-w-0 shrink-0 truncate text-right font-sans text-[10px] text-muted-foreground/60 @[280px]:hidden"
+        >
+          {shortHint}
+        </span>
+      ) : null}
     </div>
   );
 });
