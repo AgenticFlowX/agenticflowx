@@ -153,6 +153,11 @@
           "default": "",
           "description": "Base URL for a local Ollama server. Leave empty to disable."
         },
+        "afx.chat.autoOpenModifiedFiles": {
+          "type": "boolean",
+          "default": false,
+          "description": "Automatically open the newest successfully edited file from a live chat response in the active editor group without moving focus from chat. Restored history never opens files."
+        },
         "afx.context.includeActiveFileContext": {
           "type": "boolean",
           "default": true,
