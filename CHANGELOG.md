@@ -2,6 +2,32 @@
 
 <!-- markdownlint-disable MD024 -->
 
+## [2.6.0] - 2026-11-30
+
+### Added
+
+- Added Blueprint, an experimental project map in Explore: inspect a repository, ask about it in chat, check changes, review updates, and start a Sprint from findings. It is off by default; turn it on in Settings → Experimental.
+- Consecutive tool calls now collapse into one summary row, such as "6 tool calls · 4 commands · 2 edits". Expand it to see each call, open edited files at the changed line, and see added and removed line counts.
+- Errors now offer Retry, and a shortcut to provider settings for key, sign-in, quota, and rate-limit problems.
+- The activity bar shows whether AFX is thinking or running a tool, with elapsed time, and hides when idle.
+- Images can be pasted or dragged into the composer.
+- Added the `afx.chat.autoOpenModifiedFiles` setting to open the newest edited file automatically. It is off by default.
+
+### Changed
+
+- Upgraded the bundled Pi runtime to 1.7.0.
+- Regrouped the composer toolbar: a compact model and thinking label, a mode control with its own icon, the active file as a chip, and Notes (formerly Memory).
+- Keyboard hints now show Ctrl on Windows and Linux.
+- Updated minor and patch dependencies.
+
+### Fixed
+
+- Edited files no longer open in the editor automatically unless the new setting is on.
+- Packaged the Bedrock runtime module with the extension.
+- Resolved project ownership on Windows.
+- File mentions no longer slow down on long runs of punctuation.
+- Composer labels no longer clip in narrow sidebars.
+
 ## [2.5.4] - 2026-11-05
 
 ### Fixed
