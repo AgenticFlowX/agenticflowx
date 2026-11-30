@@ -4664,7 +4664,6 @@ export function createSidebarPanel(deps: SidebarPanelDeps): SidebarPanelProvider
   }
 
   const CONTENT_MENTION_RE = /(^|[^A-Za-z0-9\\])@([\w./_-]+)/g;
-  const TRAILING_MENTION_PUNCTUATION_RE = /[),.;:]+$/g;
 
   function looksLikeWorkspaceFileMention(value: string): boolean {
     if (!value) return false;
@@ -4684,7 +4683,7 @@ export function createSidebarPanel(deps: SidebarPanelDeps): SidebarPanelProvider
     for (const match of content.matchAll(CONTENT_MENTION_RE)) {
       const raw = match[2];
       if (!raw) continue;
-      const candidate = raw.replace(TRAILING_MENTION_PUNCTUATION_RE, "");
+      const candidate = trimTrailingMentionPunctuation(raw);
       if (!looksLikeWorkspaceFileMention(candidate)) continue;
       if (seen.has(candidate)) continue;
       seen.add(candidate);
@@ -5080,6 +5079,13 @@ function piAuthFailureRemediation(runtimeLabel: string, provider: string): strin
 
 function cryptoRandom(): string {
   return crypto.randomUUID();
+}
+
+/** Strips trailing `),.;:` from a mention in linear time (no backtracking regex). */
+function trimTrailingMentionPunctuation(value: string): string {
+  let end = value.length;
+  while (end > 0 && "),.;:".includes(value.charAt(end - 1))) end -= 1;
+  return value.slice(0, end);
 }
 
 async function readChatImageAttachment(uri: vscode.Uri): Promise<StagedImageAttachment> {
