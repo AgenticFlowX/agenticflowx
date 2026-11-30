@@ -589,6 +589,8 @@ export function ChatWindow({
                 onInsertCommand={setDraftDirect}
                 onOpenPreview={actions.handleOpenAfxPreview}
                 onOpenWorkbench={actions.handleOpenWorkbench}
+                onOpenFile={actions.handleOpenModifiedFile}
+                onOpenSettings={onOpenSettings}
               />
             ) : !slices.conversation.hasReceivedStateSnapshot ? (
               <AgentSetupState />

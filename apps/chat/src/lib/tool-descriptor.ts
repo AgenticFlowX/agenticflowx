@@ -19,6 +19,8 @@ import {
 
 import type { ChatToolView } from "@afx/shared";
 
+import { toolKind } from "./tool-runs";
+
 /**
  * Derives the shared tool action/target labels used by message and History rows.
  *
@@ -32,40 +34,27 @@ export function toolDescriptor(tool: ChatToolView): {
   /** Short identifier for the timeline header — derived from the tool args. */
   target?: string;
 } {
-  const name = tool.toolName.toLowerCase();
   // Header always uses the args-derived identifier (e.g. command, path, query).
   // The tool result lives in `tool.summary` and is rendered as an expandable
   // body below, never inline in the header.
   const target = toolDetail(tool.args);
   const running = tool.status === "running";
 
-  if (
-    name.includes("edit") ||
-    name.includes("write") ||
-    name.includes("patch") ||
-    name.includes("replace")
-  ) {
-    return { icon: PencilLine, action: running ? "Editing" : "Edited", target };
-  }
-  if (name === "bash" || name.includes("command") || name.includes("exec")) {
-    return { icon: Terminal, action: running ? "Running command" : "Ran command", target };
-  }
-  if (name.includes("search") || name.includes("grep")) {
-    return { icon: Search, action: running ? "Searching" : "Searched", target };
-  }
-  if (
-    name.includes("list") ||
-    name.includes("find") ||
-    name.includes("ls") ||
-    name.includes("tree")
-  ) {
-    return { icon: FolderOpen, action: running ? "Listing" : "Listed", target };
-  }
-  if (name.includes("read") || /\bfile\b/.test(name) || name.endsWith("_file")) {
-    return { icon: FileCode, action: running ? "Reading" : "Read", target };
-  }
-  if (name.includes("ask") || name.includes("question")) {
-    return { icon: CircleHelp, action: running ? "Asking input" : "Got input", target };
+  switch (toolKind(tool)) {
+    case "edit":
+      return { icon: PencilLine, action: running ? "Editing" : "Edited", target };
+    case "command":
+      return { icon: Terminal, action: running ? "Running command" : "Ran command", target };
+    case "search":
+      return { icon: Search, action: running ? "Searching" : "Searched", target };
+    case "list":
+      return { icon: FolderOpen, action: running ? "Listing" : "Listed", target };
+    case "read":
+      return { icon: FileCode, action: running ? "Reading" : "Read", target };
+    case "input":
+      return { icon: CircleHelp, action: running ? "Asking input" : "Got input", target };
+    case "other":
+      break;
   }
   return { icon: Wrench, action: tool.toolName, target };
 }

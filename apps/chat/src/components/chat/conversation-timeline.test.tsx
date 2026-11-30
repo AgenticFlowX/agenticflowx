@@ -423,6 +423,111 @@ Next:
     expect(screen.getByText(/Something failed/)).toBeInTheDocument();
     expect(screen.getByRole("alert")).toHaveTextContent("Conversation contains an error event.");
   });
+
+  it("collapses consecutive command and file calls into one expandable row", async () => {
+    const onOpenFile = vi.fn();
+    const commands: ChatToolView[] = [
+      { toolCallId: "c1", toolName: "bash", status: "ok", args: { command: "pnpm test" } },
+      { toolCallId: "c2", toolName: "bash", status: "error", args: { command: "pnpm lint" } },
+      {
+        toolCallId: "e1",
+        toolName: "edit",
+        status: "ok",
+        firstChangedLine: 12,
+        args: { path: "src/app.ts", edits: [{ oldText: "a", newText: "b\nc" }] },
+      },
+    ];
+    render(
+      <ConversationTimeline
+        messages={[
+          msg("u1", "user", "fix it", MAY_16),
+          msg("a1", "assistant", "Done.", MAY_16 + 1_000, commands),
+        ]}
+        noteEvents={[]}
+        commandOutputs={[]}
+        onSendCommand={noop}
+        onInsertCommand={noop}
+        onOpenFile={onOpenFile}
+      />,
+    );
+
+    const toggle = screen.getByTestId("tool-run-toggle");
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(toggle).toHaveTextContent("3 tool calls");
+    expect(toggle).toHaveTextContent("2 commands · 1 edit");
+    expect(toggle).toHaveTextContent("1 failed");
+    expect(screen.queryByText("pnpm test")).not.toBeInTheDocument();
+
+    await userEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByText("pnpm test")).toBeInTheDocument();
+    expect(screen.getByLabelText("2 lines added, 1 lines removed")).toBeInTheDocument();
+    await userEvent.click(screen.getByTitle("Open src/app.ts"));
+    expect(onOpenFile).toHaveBeenCalledWith("src/app.ts", 12);
+  });
+
+  it("offers Retry on the latest error and provider settings for auth errors", async () => {
+    const onSendCommand = vi.fn();
+    const onOpenSettings = vi.fn();
+    render(
+      <ConversationTimeline
+        messages={[
+          msg("u1", "user", "first try", MAY_16),
+          msg("e1", "assistant", "⚠ Network hiccup", MAY_16 + 1_000),
+          msg("u2", "user", "explain the loader", MAY_16 + 2_000),
+          msg("e2", "assistant", "⚠ 401 Unauthorized: invalid API key", MAY_16 + 3_000),
+        ]}
+        noteEvents={[]}
+        commandOutputs={[]}
+        onSendCommand={onSendCommand}
+        onInsertCommand={noop}
+        onOpenSettings={onOpenSettings}
+      />,
+    );
+
+    const retries = screen.getAllByRole("button", { name: "Retry" });
+    expect(retries).toHaveLength(1);
+    await userEvent.click(retries[0]);
+    expect(onSendCommand).toHaveBeenCalledWith("explain the loader");
+    await userEvent.click(screen.getByRole("button", { name: "Provider settings" }));
+    expect(onOpenSettings).toHaveBeenCalledWith("connect");
+  });
+
+  it("does not offer error actions in read-only history", () => {
+    render(
+      <ConversationTimeline
+        readOnly
+        messages={[
+          msg("u1", "user", "try", MAY_16),
+          msg("e1", "assistant", "⚠ 429 rate limit", MAY_16 + 1_000),
+        ]}
+        noteEvents={[]}
+        commandOutputs={[]}
+        onSendCommand={noop}
+        onInsertCommand={noop}
+        onOpenSettings={noop}
+      />,
+    );
+    expect(screen.queryByRole("button", { name: "Retry" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Provider settings" })).not.toBeInTheDocument();
+  });
+
+  it("keeps a single file read as an ordinary row", () => {
+    render(
+      <ConversationTimeline
+        messages={[
+          msg("u1", "user", "look", MAY_16),
+          msg("a1", "assistant", "Read it.", MAY_16 + 1_000, [tool("r1", "read", "README.md")]),
+        ]}
+        noteEvents={[]}
+        commandOutputs={[]}
+        onSendCommand={noop}
+        onInsertCommand={noop}
+      />,
+    );
+    expect(screen.queryByTestId("tool-run-toggle")).not.toBeInTheDocument();
+    expect(screen.getByText("README.md")).toBeInTheDocument();
+  });
 });
 
 function msg(

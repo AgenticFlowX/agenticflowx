@@ -14,6 +14,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useId,
   useRef,
   useState,
 } from "react";
@@ -29,7 +30,9 @@ import {
   Layers3,
   MoreHorizontal,
   PenLine,
+  RotateCcw,
   Scissors,
+  Settings,
   Terminal,
   UserRound,
   X,
@@ -56,7 +59,14 @@ import {
   type SddWorkflowGuide,
   deriveSddWorkflowGuide,
 } from "../../lib/sdd-workflow-guide";
+import type { SettingsOpenTarget } from "../../lib/settings-navigation";
 import { toolDescriptor } from "../../lib/tool-descriptor";
+import {
+  editLineStats,
+  shouldGroupToolRun,
+  summarizeToolRun,
+  toolFilePath,
+} from "../../lib/tool-runs";
 import { AfxLogoIcon } from "../afx-logo";
 import { MarkdownMessage } from "../markdown-message";
 import { OutputCard } from "../output-card";
@@ -160,6 +170,23 @@ function hasVisibleAssistantMessage(message: ChatMessageView): boolean {
  */
 const LatestSddGuideContext = createContext<string | null>(null);
 const TimelineReadOnlyContext = createContext(false);
+const TimelineOpenFileContext = createContext<((path: string, line?: number) => void) | null>(null);
+/** Error recovery: the latest error event id, its turn prompt and settings navigation. */
+interface ErrorRecovery {
+  latestErrorId: string | null;
+  onRetry?: (prompt: string) => void;
+  onOpenSettings?: (target?: SettingsOpenTarget) => void;
+}
+const ErrorRecoveryContext = createContext<ErrorRecovery>({ latestErrorId: null });
+const TurnPromptContext = createContext<string | null>(null);
+
+const PROVIDER_ERROR_PATTERN =
+  /api[ _-]?key|unauthori[sz]ed|\b40[13]\b|forbidden|authenticat|credential|log ?in|sign ?in|quota|billing|insufficient|rate[ _-]?limit|\b429\b/i;
+
+/** Whether an error message points at provider setup (keys, auth, quota, rate limits). */
+export function isProviderError(text: string): boolean {
+  return PROVIDER_ERROR_PATTERN.test(text);
+}
 
 export const ConversationTimeline = memo(function ConversationTimeline({
   messages,
@@ -170,6 +197,8 @@ export const ConversationTimeline = memo(function ConversationTimeline({
   onInsertCommand,
   onOpenPreview,
   onOpenWorkbench,
+  onOpenFile,
+  onOpenSettings,
 }: {
   messages: ChatTimelineItem[];
   noteEvents: ConversationNoteEventView[];
@@ -180,6 +209,10 @@ export const ConversationTimeline = memo(function ConversationTimeline({
   onInsertCommand: (command: string) => void;
   onOpenPreview?: (path: string) => void;
   onOpenWorkbench?: () => void;
+  /** Opens a workspace file from a tool row, optionally at a line. */
+  onOpenFile?: (path: string, line?: number) => void;
+  /** Opens AFX Settings, e.g. provider setup from an auth error. */
+  onOpenSettings?: (target?: SettingsOpenTarget) => void;
 }) {
   const events: TimelineEvent[] = [];
   for (const m of messages) {
@@ -252,37 +285,52 @@ export const ConversationTimeline = memo(function ConversationTimeline({
     }
   }
 
+  let lastTurnEvent: TimelineEvent | undefined;
+  for (const event of events) {
+    if (event.kind === "note" || event.kind === "compaction") continue;
+    if (!lastTurnEvent || getEventTime(event) >= getEventTime(lastTurnEvent)) lastTurnEvent = event;
+  }
+  const errorRecovery: ErrorRecovery = {
+    latestErrorId: lastTurnEvent?.kind === "error" ? lastTurnEvent.id : null,
+    onRetry: readOnly ? undefined : onSendCommand,
+    onOpenSettings: readOnly ? undefined : onOpenSettings,
+  };
+
   const hasErrorEvent = events.some(
     (event) => event.kind === "error" || (event.kind === "shell" && Boolean(event.error)),
   );
 
   return (
     <TimelineReadOnlyContext.Provider value={readOnly}>
-      <LatestSddGuideContext.Provider value={latestSddGuideMessageId}>
-        {hasErrorEvent && !readOnly ? (
-          <span role="alert" className="sr-only">
-            Conversation contains an error event.
-          </span>
-        ) : null}
-        <ol
-          className="relative flex flex-col"
-          role="log"
-          aria-live={readOnly ? "off" : "polite"}
-          aria-relevant="additions"
-          aria-atomic="false"
-        >
-          {groups.map((group) => (
-            <DayGroup
-              key={group.id}
-              group={group}
-              onSendCommand={onSendCommand}
-              onInsertCommand={onInsertCommand}
-              onOpenPreview={onOpenPreview}
-              onOpenWorkbench={onOpenWorkbench}
-            />
-          ))}
-        </ol>
-      </LatestSddGuideContext.Provider>
+      <TimelineOpenFileContext.Provider value={readOnly ? null : (onOpenFile ?? null)}>
+        <ErrorRecoveryContext.Provider value={errorRecovery}>
+          <LatestSddGuideContext.Provider value={latestSddGuideMessageId}>
+            {hasErrorEvent && !readOnly ? (
+              <span role="alert" className="sr-only">
+                Conversation contains an error event.
+              </span>
+            ) : null}
+            <ol
+              className="relative flex flex-col"
+              role="log"
+              aria-live={readOnly ? "off" : "polite"}
+              aria-relevant="additions"
+              aria-atomic="false"
+            >
+              {groups.map((group) => (
+                <DayGroup
+                  key={group.id}
+                  group={group}
+                  onSendCommand={onSendCommand}
+                  onInsertCommand={onInsertCommand}
+                  onOpenPreview={onOpenPreview}
+                  onOpenWorkbench={onOpenWorkbench}
+                />
+              ))}
+            </ol>
+          </LatestSddGuideContext.Provider>
+        </ErrorRecoveryContext.Provider>
+      </TimelineOpenFileContext.Provider>
     </TimelineReadOnlyContext.Provider>
   );
 });
@@ -483,27 +531,155 @@ const TurnGroup = memo(function TurnGroup({
   }, []);
 
   return (
-    <li className="relative" data-timeline-turn={turn.id}>
-      {userEvent && showTurnContext ? (
-        <TurnContextBar event={userEvent} onJumpToMessage={handleJumpToUserMessage} />
-      ) : null}
-      <span
-        aria-hidden
-        className="pointer-events-none absolute top-5 bottom-1 left-[10px] w-px -translate-x-1/2 bg-border/60"
-      />
-      <ol className="flex flex-col gap-2">
-        {turn.events.map((event) => (
-          <TurnEventRow
-            key={event.id}
-            event={event}
-            rowRef={event.kind === "user" ? userRowRef : undefined}
-            onSendCommand={onSendCommand}
-            onInsertCommand={onInsertCommand}
-            onOpenPreview={onOpenPreview}
-            onOpenWorkbench={onOpenWorkbench}
+    <TurnPromptContext.Provider value={userEvent?.message.content ?? null}>
+      <li className="relative" data-timeline-turn={turn.id}>
+        {userEvent && showTurnContext ? (
+          <TurnContextBar event={userEvent} onJumpToMessage={handleJumpToUserMessage} />
+        ) : null}
+        <span
+          aria-hidden
+          className="pointer-events-none absolute top-5 bottom-1 left-[10px] w-px -translate-x-1/2 bg-border/60"
+        />
+        <ol className="flex flex-col gap-2">
+          {segmentTurnEvents(turn.events).map((segment) =>
+            segment.kind === "toolRun" ? (
+              <ToolRunRow key={segment.id} events={segment.events} />
+            ) : (
+              <TurnEventRow
+                key={segment.event.id}
+                event={segment.event}
+                rowRef={segment.event.kind === "user" ? userRowRef : undefined}
+                onSendCommand={onSendCommand}
+                onInsertCommand={onInsertCommand}
+                onOpenPreview={onOpenPreview}
+                onOpenWorkbench={onOpenWorkbench}
+              />
+            ),
+          )}
+        </ol>
+      </li>
+    </TurnPromptContext.Provider>
+  );
+});
+
+type ToolTurnEvent = Extract<TurnEvent, { kind: "tool" }>;
+type TurnSegment =
+  { kind: "event"; event: TurnEvent } | { kind: "toolRun"; id: string; events: ToolTurnEvent[] };
+
+/**
+ * Splits a turn into ordinary rows and runs of consecutive tool calls. A run
+ * that is a command trace or has several calls renders as one collapsible row.
+ *
+ * @see docs/specs/212-app-chat-messages/spec.md [FR-4]
+ * @see docs/specs/212-app-chat-messages/design.md [DES-MESSAGES-TOOLS]
+ */
+function segmentTurnEvents(events: readonly TurnEvent[]): TurnSegment[] {
+  const segments: TurnSegment[] = [];
+  let run: ToolTurnEvent[] = [];
+  const flush = () => {
+    if (run.length === 0) return;
+    const first = run[0];
+    if (shouldGroupToolRun(run.map((event) => event.tool)))
+      segments.push({ kind: "toolRun", id: `run-${first.id}`, events: run });
+    else for (const event of run) segments.push({ kind: "event", event });
+    run = [];
+  };
+  for (const event of events) {
+    if (event.kind === "tool") {
+      run.push(event);
+      continue;
+    }
+    flush();
+    segments.push({ kind: "event", event });
+  }
+  flush();
+  return segments;
+}
+
+/**
+ * Collapsed summary of consecutive tool calls ("6 tool calls · 4 commands ·
+ * 2 edits"). Expanding shows each call's input/output card.
+ *
+ * @see docs/specs/212-app-chat-messages/spec.md [FR-4]
+ * @see docs/specs/212-app-chat-messages/design.md [DES-MESSAGES-TOOLS]
+ */
+const ToolRunRow = memo(function ToolRunRow({ events }: { events: ToolTurnEvent[] }) {
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
+  const tools = events.map((event) => event.tool);
+  const summary = summarizeToolRun(tools);
+  const single = tools.length === 1 ? tools[0] : undefined;
+  const singleDescriptor = single ? toolDescriptor(single) : undefined;
+  const title = singleDescriptor ? singleDescriptor.action : `${summary.total} tool calls`;
+  const detail = singleDescriptor ? singleDescriptor.target : summary.breakdown;
+  const MarkerIcon = singleDescriptor ? singleDescriptor.icon : Layers3;
+  const tone =
+    summary.running > 0
+      ? "text-afx-brand animate-pulse"
+      : summary.failed > 0
+        ? "text-destructive"
+        : "text-afx-success";
+  const active = summary.activeTool ? toolDescriptor(summary.activeTool) : undefined;
+
+  return (
+    <li
+      className="relative grid grid-cols-[20px_minmax(0,1fr)] gap-x-2.5 pl-7"
+      data-timeline-event="tool-run"
+    >
+      <div className="relative z-[8] flex justify-center pt-0.5">
+        <span aria-hidden data-timeline-marker="tool-run" className={cn(MARKER_PLAIN, tone)}>
+          <MarkerIcon size={12} className="shrink-0" strokeWidth={2.25} />
+        </span>
+      </div>
+      <div className="min-w-0">
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={panelId}
+          data-testid="tool-run-toggle"
+          onClick={() => setOpen((value) => !value)}
+          className="flex w-full min-w-0 cursor-pointer items-center gap-1.5 rounded-md px-1 py-0.5 text-left font-mono text-[11px] text-muted-foreground transition-colors hover:bg-muted/30 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+        >
+          <ChevronRight
+            size={11}
+            aria-hidden
+            className={cn("shrink-0 transition-transform", open && "rotate-90")}
           />
-        ))}
-      </ol>
+          <span className="shrink-0 text-foreground/80">{title}</span>
+          {detail ? (
+            <>
+              <span aria-hidden className="shrink-0 text-muted-foreground/50">
+                ·
+              </span>
+              <span className="min-w-0 truncate">{detail}</span>
+            </>
+          ) : null}
+          {summary.failed > 0 ? (
+            <span className="ml-auto shrink-0 pl-1 text-destructive">{summary.failed} failed</span>
+          ) : null}
+          {summary.running > 0 ? (
+            <span
+              aria-label="Running"
+              className="ml-auto inline-block h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-afx-brand"
+            />
+          ) : null}
+        </button>
+        {!open && active && !single ? (
+          <p className="truncate pl-5 font-mono text-[10px] text-muted-foreground/80">
+            {active.action}
+            {active.target ? ` ${active.target}` : ""}
+          </p>
+        ) : null}
+        {open ? (
+          <ol id={panelId} className="mt-1 flex flex-col gap-1.5">
+            {tools.map((tool) => (
+              <li key={tool.toolCallId}>
+                <ToolEvent tool={tool} />
+              </li>
+            ))}
+          </ol>
+        ) : null}
+      </div>
     </li>
   );
 });
@@ -1103,13 +1279,7 @@ function EventBody({
   }
   if (event.kind === "error") {
     const body = event.message.content.replace(/^⚠\s*/, "");
-    return (
-      <div className="mt-1 rounded-sm border border-destructive/30 bg-destructive/[0.06] px-2.5 py-1.5">
-        <p className="whitespace-pre-wrap break-words text-[12px] leading-relaxed text-destructive">
-          {linkify(body)}
-        </p>
-      </div>
-    );
+    return <ErrorBody id={event.id} body={body} />;
   }
   if (event.kind === "info") {
     const body = event.message.content.replace(/^ℹ\s*/, "");
@@ -1154,6 +1324,51 @@ function EventBody({
   }
   // tool events are rendered by ToolEvent (table layout) — EventBody is unused.
   return null;
+}
+
+/**
+ * Error row with recovery actions. Retry resends the turn's prompt and is only
+ * offered on the most recent error; provider-shaped errors link to Settings.
+ *
+ * @see docs/specs/212-app-chat-messages/spec.md [FR-1] [FR-6]
+ * @see docs/specs/212-app-chat-messages/design.md [DES-MESSAGES-MOCKUP-SYSTEM]
+ */
+function ErrorBody({ id, body }: { id: string; body: string }) {
+  const recovery = useContext(ErrorRecoveryContext);
+  const prompt = useContext(TurnPromptContext);
+  const canRetry = recovery.latestErrorId === id && Boolean(recovery.onRetry) && Boolean(prompt);
+  const showSettings = Boolean(recovery.onOpenSettings) && isProviderError(body);
+  return (
+    <div className="mt-1 rounded-sm border border-destructive/30 bg-destructive/[0.06] px-2.5 py-1.5">
+      <p className="whitespace-pre-wrap break-words text-[12px] leading-relaxed text-destructive">
+        {linkify(body)}
+      </p>
+      {canRetry || showSettings ? (
+        <div className="mt-1.5 flex flex-wrap gap-1.5">
+          {canRetry ? (
+            <button
+              type="button"
+              onClick={() => recovery.onRetry?.(prompt!)}
+              className="inline-flex cursor-pointer items-center gap-1 rounded-sm border border-destructive/40 px-2 py-0.5 text-[11px] text-foreground transition-colors hover:bg-destructive/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+            >
+              <RotateCcw size={11} aria-hidden />
+              Retry
+            </button>
+          ) : null}
+          {showSettings ? (
+            <button
+              type="button"
+              onClick={() => recovery.onOpenSettings?.("connect")}
+              className="inline-flex cursor-pointer items-center gap-1 rounded-sm border border-border px-2 py-0.5 text-[11px] text-foreground transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+            >
+              <Settings size={11} aria-hidden />
+              Provider settings
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  );
 }
 
 function SddWorkflowGuideCard({
@@ -1426,6 +1641,9 @@ function ToolEvent({ tool }: { tool: ChatToolView }) {
   const preview = firstLine.length > 140 ? `${firstLine.slice(0, 140)}…` : firstLine;
   const isMultiline = summary.includes("\n") || summary.length > 140;
   const hasOutput = summary.length > 0;
+  const openFile = useContext(TimelineOpenFileContext);
+  const filePath = toolFilePath(tool);
+  const lineStats = editLineStats(tool);
 
   return (
     <div className="afx-surface-card overflow-hidden rounded-md border">
@@ -1434,11 +1652,29 @@ function ToolEvent({ tool }: { tool: ChatToolView }) {
         labelTone="text-muted-foreground"
         contentTone="text-foreground/90"
       >
-        {inputContent ? (
+        {inputContent && filePath && openFile ? (
+          <button
+            type="button"
+            title={`Open ${filePath}`}
+            onClick={() => openFile(filePath, tool.firstChangedLine)}
+            className="min-w-0 cursor-pointer truncate text-left underline-offset-2 hover:text-foreground hover:underline focus-visible:underline focus-visible:outline-none"
+          >
+            {inputContent}
+          </button>
+        ) : inputContent ? (
           <span className="truncate">{inputContent}</span>
         ) : (
           <span className="text-muted-foreground italic">(no arguments)</span>
         )}
+        {lineStats && (lineStats.added > 0 || lineStats.removed > 0) ? (
+          <span
+            className="ml-auto shrink-0 pl-1.5 text-[10px]"
+            aria-label={`${lineStats.added} lines added, ${lineStats.removed} lines removed`}
+          >
+            <span className="text-afx-success">+{lineStats.added}</span>{" "}
+            <span className="text-destructive">−{lineStats.removed}</span>
+          </span>
+        ) : null}
         {isRunning ? (
           <span className="ml-1.5 inline-block h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-afx-brand" />
         ) : null}
