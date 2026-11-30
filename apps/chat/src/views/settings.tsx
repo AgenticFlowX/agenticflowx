@@ -224,6 +224,7 @@ const DEFAULT_EXPERIMENTAL_SETTINGS: NonNullable<SettingsSnapshot["experimental"
   canvasEnabled: false,
   canvasPath: ".afx/project.canvas",
   workbenchHiddenViews: [],
+  blueprintEnabled: false,
 };
 
 const WORKBENCH_VIEW_LABELS: Record<WorkbenchViewId, string> = {
@@ -1222,6 +1223,24 @@ export default function Settings({
     bridgeSend({
       type: "telemetry/setEnabled",
       requestId: trackTelemetryMutation(`Anonymous analytics ${enabled ? "enabled" : "disabled"}`),
+      enabled,
+    });
+  }
+  function setExperimentalBlueprintEnabled(enabled: boolean): void {
+    setSnapshot((prev) =>
+      prev
+        ? {
+            ...prev,
+            experimental: {
+              ...(prev.experimental ?? DEFAULT_EXPERIMENTAL_SETTINGS),
+              blueprintEnabled: enabled,
+            },
+          }
+        : prev,
+    );
+    bridgeSend({
+      type: "experimental/setBlueprintEnabled",
+      requestId: trackExperimentalMutation(`Blueprint ${enabled ? "enabled" : "disabled"}`),
       enabled,
     });
   }
@@ -2296,6 +2315,15 @@ export default function Settings({
             title={EXPERIMENTAL.groupTitle}
             description={EXPERIMENTAL.groupDescription}
           >
+            <SwitchRow
+              id="experimental-blueprint"
+              label={EXPERIMENTAL.blueprintLabel}
+              description={EXPERIMENTAL.blueprintDescription}
+              tooltip={EXPERIMENTAL.blueprintTooltip}
+              checked={experimentalSettings.blueprintEnabled ?? false}
+              onCheckedChange={setExperimentalBlueprintEnabled}
+              disabled={!snapshot}
+            />
             <SwitchRow
               id="experimental-canvas"
               label={EXPERIMENTAL.canvasLabel}

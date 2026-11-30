@@ -200,6 +200,7 @@ const RUNTIME_CONFIGURATION_KEYS = [
 const SETTINGS_SNAPSHOT_CONFIGURATION_KEYS = [
   "afx.runtime.responseStartTimeoutMs",
   "afx.model.defaultSelection",
+  "afx.experimental.blueprint",
 ] as const;
 
 let agentInstances: AgentInstance[] = [];
@@ -381,6 +382,28 @@ export async function activate(
 
   const blueprintLensChanges = new vscode.EventEmitter<void>();
   context.subscriptions.push(blueprintLensChanges);
+  // @see docs/specs/231-app-vscode-blueprint/spec.md [FR-23]
+  const isBlueprintEnabled = (): boolean =>
+    vscode.workspace.getConfiguration("afx").get<boolean>("experimental.blueprint", false);
+  async function showBlueprintDisabled(): Promise<void> {
+    const choice = await vscode.window.showInformationMessage(
+      "Blueprint is experimental and turned off. Turn it on in Settings to use it.",
+      "Open Setting",
+    );
+    if (choice)
+      await vscode.commands.executeCommand(
+        "workbench.action.openSettings",
+        "afx.experimental.blueprint",
+      );
+  }
+  function registerBlueprintCommand<A extends unknown[]>(
+    id: string,
+    handler: (...args: A) => unknown,
+  ): vscode.Disposable {
+    return vscode.commands.registerCommand(id, (...args: A) =>
+      isBlueprintEnabled() ? handler(...args) : showBlueprintDisabled(),
+    );
+  }
   const bindingState = context.globalState as
     (vscode.Memento & { setKeysForSync?(keys: readonly string[]): void }) | undefined;
   const BINDING_KEY = "afx.blueprint.bindings.v1";
@@ -757,6 +780,12 @@ export async function activate(
       if (e.affectsConfiguration("afx.pi.projectTrust")) {
         void maybePromptProjectTrust();
       }
+      if (e.affectsConfiguration("afx.experimental.blueprint")) {
+        if (isBlueprintEnabled()) {
+          blueprintLensChanges.fire();
+          sidebarProvider?.refreshBlueprintAvailability();
+        } else void turnOffBlueprint();
+      }
     }),
     secretStore.onDidChange((e) => {
       const providerCredentialChanged =
@@ -836,8 +865,9 @@ export async function activate(
     },
     onBlueprintAction: runBlueprintAction,
     onBlueprintCreateSprint: (input) => finishBlueprintHandoff(input),
+    isBlueprintEnabled,
     getBlueprintChatContext: () => {
-      const selected = activeBlueprint;
+      const selected = isBlueprintEnabled() ? activeBlueprint : undefined;
       return selected
         ? {
             name: selected.manifest.name,
@@ -865,7 +895,7 @@ export async function activate(
             );
         };
         assertSelection();
-        if (!selected || !repositoryId) return "";
+        if (!selected || !repositoryId || !isBlueprintEnabled()) return "";
         const manifest = await openBlueprint(selected.artifactRoot);
         if (manifest.id !== selected.manifest.id || manifest.revision !== revision)
           throw new Error("Blueprint changed on disk; reopen and attach it before sending.");
@@ -1656,6 +1686,49 @@ export async function activate(
     return await selectBlueprintProject();
   }
 
+  async function detachActiveBlueprint(): Promise<void> {
+    if (activeInspection) throw new Error("Stop the investigation before detaching its Blueprint.");
+    if (activeExecutionContext) throw new Error("End the Blueprint work session before detaching.");
+    if ((await requireAgentManager().getStatus()).isStreaming)
+      throw new Error("Stop the current conversation before detaching its Blueprint.");
+    activeBlueprintWatcher?.dispose();
+    activeBlueprintWatcher = undefined;
+    activeBlueprint = undefined;
+    publishWorkflow({
+      phase: openedBlueprint ? "saved" : "idle",
+      hasSaved: Boolean(openedBlueprint),
+      attached: false,
+      canContinue: false,
+      reviewed: false,
+      detail: "Blueprint detached from future chat context.",
+    });
+    await scheduleAgentRuntimeRebuild("Blueprint detached");
+    await vscode.commands.executeCommand("setContext", "afx.blueprintAttached", false);
+    blueprintLensChanges.fire();
+  }
+
+  async function turnOffBlueprint(): Promise<void> {
+    activeInspection?.abort();
+    blueprintLensChanges.fire();
+    sidebarProvider?.refreshBlueprintAvailability();
+    if (!activeBlueprint) return;
+    if (activeExecutionContext) {
+      void vscode.window.showInformationMessage(
+        "Blueprint is turned off. End the current Blueprint Sprint session to detach it.",
+      );
+      return;
+    }
+    try {
+      await detachActiveBlueprint();
+    } catch (error) {
+      void vscode.window.showInformationMessage(
+        `Blueprint is turned off, but stays attached until you detach it: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      );
+    }
+  }
+
   async function runBlueprintAction(
     action: BlueprintWorkflowAction,
     discussion = "",
@@ -1663,6 +1736,10 @@ export async function activate(
     try {
       if (action === "stop") {
         activeInspection?.abort();
+        return;
+      }
+      if (!isBlueprintEnabled() && action !== "end-session") {
+        await showBlueprintDisabled();
         return;
       }
       if (finishingHandoff && action === "discard")
@@ -2125,7 +2202,7 @@ export async function activate(
   const getRoot = createDocumentRootResolver(() => discoveredProjects);
   const getExternalReferences = async (document: vscode.TextDocument) => {
     const blueprint = activeBlueprint;
-    if (!blueprint) return [];
+    if (!blueprint || !isBlueprintEnabled()) return [];
     try {
       blueprint.traces = await loadTraceStore(blueprint.artifactRoot, blueprint.manifest);
     } catch {
@@ -2200,39 +2277,39 @@ export async function activate(
       previewProvider.markStale(project.id, "stale");
       void observationStorage.clear(project.id);
     }),
-    vscode.commands.registerCommand("afx.inspectRepository", async (source?: vscode.Uri) => {
+    registerBlueprintCommand("afx.inspectRepository", async (source?: vscode.Uri) => {
       const captured = source ?? vscode.window.activeTextEditor?.document.uri;
       const project = await selectBlueprintProject(captured);
       if (!project) return;
       await inspectAndOpenBlueprint(project, captured);
     }),
-    vscode.commands.registerCommand("afx.refreshBlueprint", async (previewUri?: vscode.Uri) => {
+    registerBlueprintCommand("afx.refreshBlueprint", async (previewUri?: vscode.Uri) => {
       const record = previewUri ? previewProvider.get(previewUri) : undefined;
       const project = discoveredProjects.find((candidate) => candidate.id === record?.projectId);
       if (!project) return;
       await inspectAndOpenBlueprint(project, record?.sourceUri);
     }),
-    vscode.commands.registerCommand("afx.changeBlueprintProject", async () => {
+    registerBlueprintCommand("afx.changeBlueprintProject", async () => {
       const project = await selectBlueprintProject();
       if (project) await inspectAndOpenBlueprint(project);
     }),
-    vscode.commands.registerCommand("afx.copyBlueprintContext", async (previewUri?: vscode.Uri) => {
+    registerBlueprintCommand("afx.copyBlueprintContext", async (previewUri?: vscode.Uri) => {
       const record = previewUri ? previewProvider.get(previewUri) : undefined;
       if (record) await vscode.env.clipboard.writeText(record.content);
     }),
-    vscode.commands.registerCommand("afx.clearBlueprintCache", async (projectId?: string) => {
+    registerBlueprintCommand("afx.clearBlueprintCache", async (projectId?: string) => {
       await observationStorage.clear(projectId);
       if (projectId) observations.delete(projectId);
       else observations.clear();
       vscode.window.showInformationMessage("AgenticFlowX: observation cache cleared.");
     }),
-    vscode.commands.registerCommand("afx.showBlueprintCacheDetails", () => {
+    registerBlueprintCommand("afx.showBlueprintCacheDetails", () => {
       const details = observationStorage.details();
       vscode.window.showInformationMessage(
         `AgenticFlowX: Blueprint observations use ${details.mode} storage${details.storageRoot ? ` at ${details.storageRoot}` : ""}.`,
       );
     }),
-    vscode.commands.registerCommand("afx.saveBlueprint", async (previewUri?: vscode.Uri) => {
+    registerBlueprintCommand("afx.saveBlueprint", async (previewUri?: vscode.Uri) => {
       const record = previewUri ? previewProvider.get(previewUri) : undefined;
       const project =
         discoveredProjects.find((candidate) => candidate.id === record?.projectId) ??
@@ -2245,7 +2322,7 @@ export async function activate(
       if (!destination) return;
       await saveInvestigationBlueprint(project, investigation, destination);
     }),
-    vscode.commands.registerCommand("afx.openBlueprint", async (manifestUri?: vscode.Uri) => {
+    registerBlueprintCommand("afx.openBlueprint", async (manifestUri?: vscode.Uri) => {
       const selected = manifestUri
         ? [manifestUri]
         : await vscode.window.showOpenDialog({
@@ -2269,7 +2346,7 @@ export async function activate(
         ),
       );
     }),
-    vscode.commands.registerCommand("afx.migrateBlueprint", async () => {
+    registerBlueprintCommand("afx.migrateBlueprint", async () => {
       const blueprint = openedBlueprint ?? activeBlueprint;
       if (!blueprint) throw new Error("Open the v1 Blueprint to migrate first.");
       if (activeExecutionContext)
@@ -2284,7 +2361,7 @@ export async function activate(
         "Blueprint migrated to v2. Inspect its bound repository to create a semantic model.",
       );
     }),
-    vscode.commands.registerCommand("afx.recoverBlueprintMigration", async () => {
+    registerBlueprintCommand("afx.recoverBlueprintMigration", async () => {
       const selected = await vscode.window.showOpenDialog({
         title: "Recover Blueprint Migration",
         canSelectFiles: false,
@@ -2299,7 +2376,7 @@ export async function activate(
         "Blueprint migration recovered; reopen or attach it to continue.",
       );
     }),
-    vscode.commands.registerCommand("afx.attachBlueprint", async (sourceUri?: vscode.Uri) => {
+    registerBlueprintCommand("afx.attachBlueprint", async (sourceUri?: vscode.Uri) => {
       if (!openedBlueprint) await vscode.commands.executeCommand("afx.openBlueprint");
       if (!openedBlueprint) return;
       const project = await selectBlueprintProject(sourceUri);
@@ -2310,7 +2387,7 @@ export async function activate(
           project,
         );
     }),
-    vscode.commands.registerCommand("afx.beginBlueprintPlanning", async () => {
+    registerBlueprintCommand("afx.beginBlueprintPlanning", async () => {
       const blueprint = activeBlueprint;
       if (!blueprint) throw new Error("Attach a Blueprint first.");
       await vscode.window.showTextDocument(
@@ -2332,29 +2409,8 @@ export async function activate(
       await sidebarProvider?.enterBlueprintExploreMode();
       await scheduleAgentRuntimeRebuild("Blueprint work session ended");
     }),
-    vscode.commands.registerCommand("afx.detachBlueprint", async () => {
-      if (activeInspection)
-        throw new Error("Stop the investigation before detaching its Blueprint.");
-      if (activeExecutionContext)
-        throw new Error("End the Blueprint work session before detaching.");
-      if ((await requireAgentManager().getStatus()).isStreaming)
-        throw new Error("Stop the current conversation before detaching its Blueprint.");
-      activeBlueprintWatcher?.dispose();
-      activeBlueprintWatcher = undefined;
-      activeBlueprint = undefined;
-      publishWorkflow({
-        phase: openedBlueprint ? "saved" : "idle",
-        hasSaved: Boolean(openedBlueprint),
-        attached: false,
-        canContinue: false,
-        reviewed: false,
-        detail: "Blueprint detached from future chat context.",
-      });
-      await scheduleAgentRuntimeRebuild("Blueprint detached");
-      await vscode.commands.executeCommand("setContext", "afx.blueprintAttached", false);
-      blueprintLensChanges.fire();
-    }),
-    vscode.commands.registerCommand("afx.saveBlueprintRevision", async () => {
+    vscode.commands.registerCommand("afx.detachBlueprint", detachActiveBlueprint),
+    registerBlueprintCommand("afx.saveBlueprintRevision", async () => {
       if (activeExecutionContext)
         throw new Error("End the Sprint session before applying Blueprint changes.");
       const blueprint = activeBlueprint;
@@ -2420,7 +2476,7 @@ export async function activate(
         `Saved Blueprint model revision ${model.modelRevisionId}. Authored specs and trace links are retained.`,
       );
     }),
-    vscode.commands.registerCommand("afx.reviewBlueprintFinding", async () => {
+    registerBlueprintCommand("afx.reviewBlueprintFinding", async () => {
       const blueprint = activeBlueprint;
       const repository = await selectBoundRepository();
       if (!blueprint || !repository)
@@ -2468,7 +2524,7 @@ export async function activate(
         "Finding review saved separately from the derived model and retained for reinspection.",
       );
     }),
-    vscode.commands.registerCommand("afx.checkBlueprintChanges", async () => {
+    registerBlueprintCommand("afx.checkBlueprintChanges", async () => {
       if (!activeBlueprint) throw new Error("Attach a saved Blueprint first.");
       const repository = await selectBoundRepository();
       if (!repository) return;
@@ -2527,7 +2583,7 @@ export async function activate(
         preview: true,
       });
     }),
-    vscode.commands.registerCommand("afx.linkSourceToBlueprint", async () => {
+    registerBlueprintCommand("afx.linkSourceToBlueprint", async () => {
       const blueprint = activeBlueprint;
       const editor = vscode.window.activeTextEditor;
       if (!blueprint || !editor) {
@@ -2661,7 +2717,7 @@ export async function activate(
       blueprintLensChanges.fire();
       vscode.window.showInformationMessage("AgenticFlowX: source link saved in the Blueprint.");
     }),
-    vscode.commands.registerCommand("afx.reviewBlueprintLinks", async () => {
+    registerBlueprintCommand("afx.reviewBlueprintLinks", async () => {
       const blueprint = activeBlueprint;
       const editor = vscode.window.activeTextEditor;
       if (!blueprint || !editor) {
@@ -2723,17 +2779,17 @@ export async function activate(
         "AgenticFlowX: Blueprint reference relinked to the active source.",
       );
     }),
-    vscode.commands.registerCommand("afx.blueprint", async (argument?: string) => {
+    registerBlueprintCommand("afx.blueprint", async (argument?: string) => {
       const parsed = parseBlueprintCommand(
         argument?.startsWith("/") ? argument : `/afx-blueprint${argument ? ` ${argument}` : ""}`,
       );
       if (!parsed) throw new Error("Invalid Blueprint command.");
       await runBlueprintAction(parsed.action);
     }),
-    vscode.commands.registerCommand("afx.updateBlueprint", () => runBlueprintAction("update")),
-    vscode.commands.registerCommand("afx.rebuildBlueprint", () => runBlueprintAction("rebuild")),
-    vscode.commands.registerCommand("afx.newBlueprintSprint", () => runBlueprintAction("sprint")),
-    vscode.commands.registerCommand("afx.continueBlueprintTask", async () => {
+    registerBlueprintCommand("afx.updateBlueprint", () => runBlueprintAction("update")),
+    registerBlueprintCommand("afx.rebuildBlueprint", () => runBlueprintAction("rebuild")),
+    registerBlueprintCommand("afx.newBlueprintSprint", () => runBlueprintAction("sprint")),
+    registerBlueprintCommand("afx.continueBlueprintTask", async () => {
       if (activeExecutionContext || (await requireAgentManager().getStatus()).isStreaming)
         throw new Error(
           "End the current Sprint session and stop any active turn before continuing another Sprint.",

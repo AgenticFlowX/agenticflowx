@@ -116,6 +116,7 @@ describe("composeSettingsSnapshot", () => {
       canvasEnabled: true,
       canvasPath: ".afx/project.canvas",
       workbenchHiddenViews: [],
+      blueprintEnabled: false,
     });
   });
 

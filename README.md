@@ -110,6 +110,8 @@ Code, Explore, and Spec are lanes, not separate products.
 
 ### Blueprint in Explore
 
+> **Experimental, off by default.** Turn it on in AFX Settings → Experimental → Blueprint, or set `afx.experimental.blueprint` to `true`. While it is off, Blueprint menus, Command Palette entries, the Explore rail, `/afx-blueprint` and Blueprint CodeLens are hidden. Turning it off also detaches an attached Blueprint; saved Blueprint files are kept.
+
 Blueprint is an optional project map inside Explore. Type `/afx-blueprint` to reveal its workflow, or use the Blueprint commands in the Command Palette. Opening the workflow does not start a model request. Inspect uses your selected provider to investigate the project; review the findings before saving.
 
 A new Blueprint saves two portable files, `blueprint.json` and `blueprint.md`, in the location you choose. It does not require a Sprint or planning folder. Local continuation checkpoints live in extension storage. A partial result means the investigation stopped with gaps—for example, at its allowance—not that the whole project was mapped. Read the gaps, then Continue when useful.

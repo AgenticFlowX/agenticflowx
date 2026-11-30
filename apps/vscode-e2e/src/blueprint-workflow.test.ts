@@ -5,9 +5,12 @@ import * as path from "node:path";
 
 import * as vscode from "vscode";
 
+import { enableBlueprintForSuite } from "./helpers/blueprint-experiment";
 import { scriptedInvestigator } from "./helpers/blueprint-investigator";
 
 suite("AFX Blueprint — Explore workflow", () => {
+  enableBlueprintForSuite();
+
   test("cancel → recover local draft → review → save → reopen → continue → apply preserves notes and rejects changed source", async () => {
     const extension = vscode.extensions.getExtension("agenticflowx.agenticflowx");
     assert.ok(extension);

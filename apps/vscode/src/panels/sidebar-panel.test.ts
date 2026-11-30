@@ -730,6 +730,7 @@ describe("sidebar-panel host bridge", () => {
             canvasEnabled: true,
             canvasPath: ".afx/project.canvas",
             workbenchHiddenViews: [],
+            blueprintEnabled: false,
           },
         }),
       }),
@@ -3181,6 +3182,48 @@ describe("sidebar-panel host bridge", () => {
     );
   });
 
+  it("experimental/setBlueprintEnabled persists the Blueprint setting", async () => {
+    const { update } = mockAfxConfiguration({ "experimental.blueprint": false });
+    const { inbound } = setupWithView();
+    inbound.fire({ type: "experimental/setBlueprintEnabled", requestId: "bp-on", enabled: true });
+    await flushAsyncWork(2);
+    expect(update).toHaveBeenCalledWith(
+      "experimental.blueprint",
+      true,
+      vscode.ConfigurationTarget.Global,
+    );
+  });
+
+  it("keeps Blueprint out of chat while the experimental setting is off", async () => {
+    const onBlueprintAction = vi.fn(async () => {});
+    const { inbound, postMessage } = setupWithView({
+      onBlueprintAction,
+      isBlueprintEnabled: () => false,
+    });
+    inbound.fire({ type: "chat/ready" });
+    inbound.fire({ type: "chat/send", requestId: "bp-off", content: "/afx-blueprint inspect" });
+    inbound.fire({ type: "chat/blueprintAction", requestId: "bp-off-rail", action: "inspect" });
+    agent.getCommands.mockResolvedValueOnce([
+      { name: "skill:afx-blueprint", source: "skill", description: "Blueprint skill" },
+    ]);
+    inbound.fire({ type: "chat/getCommands", requestId: "bp-off-commands" });
+    await flushAsyncWork(3);
+
+    expect(onBlueprintAction).not.toHaveBeenCalled();
+    expect(agent.send).not.toHaveBeenCalled();
+    expect(JSON.stringify(postMessage.mock.calls)).toContain("Blueprint is experimental");
+    expect(postMessage).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: "chat/blueprintWorkflow",
+        state: expect.objectContaining({ enabled: false }),
+      }),
+    );
+    const commands = postMessage.mock.calls
+      .map(([message]) => message as { type?: string; commands?: Array<{ name: string }> })
+      .find((message) => message.type === "agent/commands")?.commands;
+    expect(commands?.some((command) => command.name.includes("afx-blueprint"))).toBe(false);
+  });
+
   it("stages selected images under opaque ids and passes image payloads on chat/send", async () => {
     const imageUri = vscode.Uri.file("/private/user/secret/diagram.png");
     vi.spyOn(vscode.window, "showOpenDialog").mockResolvedValue([imageUri]);
@@ -4009,6 +4052,7 @@ describe("sidebar-panel host bridge", () => {
       canvasEnabled: true,
       canvasPath: ".afx/project.canvas",
       workbenchHiddenViews: [],
+      blueprintEnabled: false,
     });
   });
 

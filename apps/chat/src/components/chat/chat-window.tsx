@@ -617,7 +617,8 @@ export function ChatWindow({
 
       {(state.workspaceMode === "explore" ||
         state.runtime.blueprintWorkflow?.phase === "inspecting") &&
-      state.runtime.blueprintWorkflow ? (
+      state.runtime.blueprintWorkflow &&
+      state.runtime.blueprintWorkflow.enabled !== false ? (
         <BlueprintRail
           state={state.runtime.blueprintWorkflow}
           onCreateSprint={(input) =>

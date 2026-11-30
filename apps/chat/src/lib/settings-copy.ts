@@ -367,6 +367,13 @@ export const EXPERIMENTAL = {
     "Choose which tabs appear in the compact Workbench. Hiding a view never removes its files or editor commands.",
   showAllViewsLabel: "Show all",
   canvasViewNeedsCanvasHint: "Enable Canvas above to show this tab.",
+
+  // @see docs/specs/231-app-vscode-blueprint/spec.md [FR-23]
+  blueprintLabel: "Blueprint",
+  blueprintDescription:
+    "Map a repository into a saved Blueprint, ask about it in Explore, check changes and start a Sprint from findings.",
+  blueprintTooltip:
+    "Still being tested. Turning it off hides Blueprint menus, the Explore rail and /afx-blueprint, and detaches an attached Blueprint. Saved Blueprint files are kept. Setting key: afx.experimental.blueprint.",
 } as const;
 
 // ─── Support group ────────────────────────────────────────────────────────────

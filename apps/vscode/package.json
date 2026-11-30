@@ -194,6 +194,11 @@
           "default": false,
           "description": "Enable the experimental Workbench JSON Canvas tab backed by .afx/project.canvas."
         },
+        "afx.experimental.blueprint": {
+          "type": "boolean",
+          "default": false,
+          "description": "Enable the experimental Blueprint workflow: inspect a repository into a saved project map, ask about it in Explore chat, check changes, and start a Sprint from findings. Off by default while it is being tested."
+        },
         "afx.experimental.workbenchHiddenViews": {
           "type": "array",
           "scope": "application",
@@ -608,7 +613,7 @@
       "view/title": [
         {
           "command": "afx.inspectRepository",
-          "when": "view == workbench.explorer.fileView",
+          "when": "config.afx.experimental.blueprint && view == workbench.explorer.fileView",
           "group": "afx@1"
         }
       ],
@@ -638,22 +643,23 @@
         },
         {
           "command": "afx.inspectRepository",
-          "group": "navigation@1.5"
+          "group": "navigation@1.5",
+          "when": "config.afx.experimental.blueprint"
         },
         {
           "command": "afx.saveBlueprint",
           "group": "navigation@2",
-          "when": "resourceScheme == afx-blueprint"
+          "when": "config.afx.experimental.blueprint && resourceScheme == afx-blueprint"
         },
         {
           "command": "afx.refreshBlueprint",
           "group": "navigation@3",
-          "when": "resourceScheme == afx-blueprint"
+          "when": "config.afx.experimental.blueprint && resourceScheme == afx-blueprint"
         },
         {
           "command": "afx.copyBlueprintContext",
           "group": "navigation@4",
-          "when": "resourceScheme == afx-blueprint"
+          "when": "config.afx.experimental.blueprint && resourceScheme == afx-blueprint"
         }
       ],
       "afx.editorContext": [
@@ -673,17 +679,18 @@
         },
         {
           "command": "afx.inspectRepository",
-          "group": "0_blueprint@0"
+          "group": "0_blueprint@0",
+          "when": "config.afx.experimental.blueprint"
         },
         {
           "command": "afx.linkSourceToBlueprint",
           "group": "0_blueprint@1",
-          "when": "editorLangId != markdown"
+          "when": "config.afx.experimental.blueprint && editorLangId != markdown"
         },
         {
           "command": "afx.reviewBlueprintLinks",
           "group": "0_blueprint@2",
-          "when": "editorLangId != markdown"
+          "when": "config.afx.experimental.blueprint && editorLangId != markdown"
         },
         {
           "command": "afx.action.saveToNotes",
@@ -823,6 +830,96 @@
           "command": "afx.action.researchFinalize",
           "group": "8_research@1",
           "when": "resource =~ /\\/docs\\/research\\// || resource =~ /\\/docs\\/specs\\/.*\\/research\\//"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "afx.inspectRepository",
+          "when": "config.afx.experimental.blueprint"
+        },
+        {
+          "command": "afx.checkBlueprintChanges",
+          "when": "config.afx.experimental.blueprint"
+        },
+        {
+          "command": "afx.openBlueprint",
+          "when": "config.afx.experimental.blueprint"
+        },
+        {
+          "command": "afx.saveBlueprint",
+          "when": "config.afx.experimental.blueprint"
+        },
+        {
+          "command": "afx.changeBlueprintProject",
+          "when": "config.afx.experimental.blueprint"
+        },
+        {
+          "command": "afx.refreshBlueprint",
+          "when": "config.afx.experimental.blueprint"
+        },
+        {
+          "command": "afx.copyBlueprintContext",
+          "when": "config.afx.experimental.blueprint"
+        },
+        {
+          "command": "afx.clearBlueprintCache",
+          "when": "config.afx.experimental.blueprint"
+        },
+        {
+          "command": "afx.showBlueprintCacheDetails",
+          "when": "config.afx.experimental.blueprint"
+        },
+        {
+          "command": "afx.linkSourceToBlueprint",
+          "when": "config.afx.experimental.blueprint"
+        },
+        {
+          "command": "afx.reviewBlueprintLinks",
+          "when": "config.afx.experimental.blueprint"
+        },
+        {
+          "command": "afx.newBlueprintSprint",
+          "when": "config.afx.experimental.blueprint"
+        },
+        {
+          "command": "afx.continueBlueprintTask",
+          "when": "config.afx.experimental.blueprint"
+        },
+        {
+          "command": "afx.attachBlueprint",
+          "when": "config.afx.experimental.blueprint"
+        },
+        {
+          "command": "afx.detachBlueprint",
+          "when": "config.afx.experimental.blueprint"
+        },
+        {
+          "command": "afx.saveBlueprintRevision",
+          "when": "config.afx.experimental.blueprint"
+        },
+        {
+          "command": "afx.migrateBlueprint",
+          "when": "config.afx.experimental.blueprint"
+        },
+        {
+          "command": "afx.recoverBlueprintMigration",
+          "when": "config.afx.experimental.blueprint"
+        },
+        {
+          "command": "afx.reviewBlueprintFinding",
+          "when": "config.afx.experimental.blueprint"
+        },
+        {
+          "command": "afx.blueprint",
+          "when": "config.afx.experimental.blueprint"
+        },
+        {
+          "command": "afx.updateBlueprint",
+          "when": "config.afx.experimental.blueprint"
+        },
+        {
+          "command": "afx.rebuildBlueprint",
+          "when": "config.afx.experimental.blueprint"
         }
       ]
     },

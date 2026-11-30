@@ -458,6 +458,8 @@ export interface SettingsExperimentalSnapshot {
   canvasEnabled: boolean;
   canvasPath: string;
   workbenchHiddenViews: WorkbenchViewId[];
+  /** Blueprint repository maps in Explore; off by default while experimental. */
+  blueprintEnabled?: boolean;
 }
 
 export type SettingsProjectTrust = "ask" | "trust" | "ignore";
@@ -598,6 +600,8 @@ export interface BlueprintWorkflowState {
     findings: Array<{ id: string; title: string; description: string }>;
   };
   proposal?: { kind: "update" | "rebuild"; added: number; modified: number; retired: number };
+  /** False when the experimental Blueprint setting is off; the rail stays hidden. */
+  enabled?: boolean;
 }
 
 export type ChatToAgent =
@@ -812,6 +816,13 @@ export type ChatToAgent =
    */
   | { type: "experimental/setCanvasEnabled"; requestId: string; enabled: boolean }
   /**
+   * Settings panel toggles the experimental Blueprint workflow.
+   *
+   * @see docs/specs/231-app-vscode-blueprint/spec.md [FR-23]
+   * @see docs/specs/214-app-chat-settings/spec.md [FR-2] [FR-14]
+   */
+  | { type: "experimental/setBlueprintEnabled"; requestId: string; enabled: boolean }
+  /**
    * Persist the workspace-scoped Workbench tab visibility set. Canvas
    * capability remains controlled separately by `setCanvasEnabled`.
    *
@@ -907,6 +918,7 @@ export type ChatToAgent =
         | "afx.theme"
         | "afx.style"
         | "afx.experimental.canvas"
+        | "afx.experimental.blueprint"
         | "afx.telemetry.enabled"
         | "afx.composer.intent.slot"
         | "afx.composer.intent.minimized";

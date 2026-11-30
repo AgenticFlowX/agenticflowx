@@ -232,6 +232,13 @@ suite("AFX Extension — activation", () => {
     }
   });
 
+  test("afx.experimental.blueprint defaults false", () => {
+    const inspected = vscode.workspace
+      .getConfiguration("afx")
+      .inspect<boolean>("experimental.blueprint");
+    assert.strictEqual(inspected?.defaultValue, false);
+  });
+
   test("afx.openCanvasEditor opens an explicit optional Canvas editor", async () => {
     const root = vscode.workspace.workspaceFolders?.[0]?.uri;
     assert.ok(root, "Expected an open workspace folder");

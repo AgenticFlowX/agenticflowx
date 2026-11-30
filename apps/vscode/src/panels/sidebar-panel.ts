@@ -125,6 +125,13 @@ export interface SidebarPanelDeps {
   onBlueprintAction?: (action: BlueprintWorkflowAction, discussion?: string) => Promise<void>;
   onBlueprintCreateSprint?: (input: BlueprintSprintSubmission) => Promise<void>;
   getBlueprintChatContext?: () => { name: string; repositoryName: string; revision: number } | null;
+  /**
+   * Whether the experimental Blueprint workflow is on. Absent means on, so hosts
+   * that do not gate Blueprint keep their current behavior.
+   *
+   * @see docs/specs/231-app-vscode-blueprint/spec.md [FR-23]
+   */
+  isBlueprintEnabled?: () => boolean;
   runtimeMonitor?: AgentRuntimeMonitor;
   logger: Logger;
   secretStore?: SecretStore;
@@ -300,6 +307,8 @@ export interface ActiveDocContextPayload {
 
 export interface SidebarPanelProvider extends vscode.WebviewViewProvider {
   postBlueprintWorkflow(state: BlueprintWorkflowState): void;
+  /** Re-send Blueprint rail state and slash commands after the experimental flag changes. */
+  refreshBlueprintAvailability(): void;
   enterBlueprintExploreMode(): Promise<void>;
   enterBlueprintSpecMode(): Promise<void>;
   sendExternalPrompt(content: string): Promise<void>;
@@ -592,6 +601,15 @@ export function createSidebarPanel(deps: SidebarPanelDeps): SidebarPanelProvider
     canContinue: false,
     hasSaved: false,
   };
+  const blueprintEnabled = (): boolean => deps.isBlueprintEnabled?.() ?? true;
+  const BLUEPRINT_DISABLED_MESSAGE =
+    "Blueprint is experimental and turned off. Turn it on in Settings → Experimental.";
+  function postBlueprintWorkflowState(): void {
+    post({
+      type: "chat/blueprintWorkflow",
+      state: { ...blueprintWorkflow, enabled: blueprintEnabled() },
+    });
+  }
   let webview: vscode.Webview | null = null;
   let chatReady = false;
   const pendingDraftMutations: Array<
@@ -2181,6 +2199,10 @@ export function createSidebarPanel(deps: SidebarPanelDeps): SidebarPanelProvider
           postError(msg.requestId, "Blueprint action is unavailable in this host.", "toast");
           return;
         }
+        if (!blueprintEnabled() && msg.action !== "stop") {
+          postError(msg.requestId, BLUEPRINT_DISABLED_MESSAGE, "toast");
+          return;
+        }
         void (async () => {
           if (["inspect", "continue"].includes(msg.action)) {
             await handleSetMode(msg.requestId, "explore", false);
@@ -2200,7 +2222,7 @@ export function createSidebarPanel(deps: SidebarPanelDeps): SidebarPanelProvider
         markChatReady();
         runtimeMonitor.start();
         postSnapshot();
-        post({ type: "chat/blueprintWorkflow", state: blueprintWorkflow });
+        postBlueprintWorkflowState();
         void runtimeMonitor.check();
         void broadcastRuntimeSettings();
         // @see docs/specs/100-package-shared/spec.md [FR-12]
@@ -2405,6 +2427,10 @@ export function createSidebarPanel(deps: SidebarPanelDeps): SidebarPanelProvider
       // @see docs/specs/229-app-workbench-canvas/spec.md [FR-1] [FR-2]
       case "experimental/setCanvasEnabled": {
         void handleSetExperimentalCanvasEnabled(msg.requestId, msg.enabled);
+        return;
+      }
+      case "experimental/setBlueprintEnabled": {
+        void handleSetExperimentalBlueprintEnabled(msg.requestId, msg.enabled);
         return;
       }
       // @see docs/specs/214-app-chat-settings/spec.md [FR-16]
@@ -2765,6 +2791,7 @@ export function createSidebarPanel(deps: SidebarPanelDeps): SidebarPanelProvider
       const command = parseBlueprintCommand(content);
       if (!command) return undefined;
       restoreStagedAttachmentTray(attachmentIds);
+      if (!blueprintEnabled()) throw new Error(BLUEPRINT_DISABLED_MESSAGE);
       if (!deps.onBlueprintAction)
         throw new Error("Blueprint workflow actions are unavailable in this host.");
       return (
@@ -3390,17 +3417,20 @@ export function createSidebarPanel(deps: SidebarPanelDeps): SidebarPanelProvider
 
     try {
       const bundledCommands = await listBundledSkillCommands();
+      const merged = mergeAgentCommands(runtimeCommands, bundledCommands);
+      // The host owns /afx-blueprint when it can route it; when Blueprint is off,
+      // neither the host command nor the bundled skill is offered.
+      const hideBlueprintSkill = Boolean(deps.onBlueprintAction) || !blueprintEnabled();
+      const visible = hideBlueprintSkill
+        ? merged.filter((command) => command.name.replace(/^skill:/, "") !== "afx-blueprint")
+        : merged;
       post({
         type: "agent/commands",
         requestId,
-        commands: deps.onBlueprintAction
-          ? [
-              BLUEPRINT_HOST_COMMAND,
-              ...mergeAgentCommands(runtimeCommands, bundledCommands).filter(
-                (command) => command.name.replace(/^skill:/, "") !== "afx-blueprint",
-              ),
-            ]
-          : mergeAgentCommands(runtimeCommands, bundledCommands),
+        commands:
+          deps.onBlueprintAction && blueprintEnabled()
+            ? [BLUEPRINT_HOST_COMMAND, ...visible]
+            : visible,
       });
     } catch (err) {
       log.error("getCommands failed", err instanceof Error ? err : undefined);
@@ -3536,6 +3566,7 @@ export function createSidebarPanel(deps: SidebarPanelDeps): SidebarPanelProvider
       const includeActiveFileContext = cfg.get<boolean>("context.includeActiveFileContext", true);
       const mode = workspaceMode();
       const canvasEnabled = cfg.get<boolean>("experimental.canvas", false);
+      const blueprintExperimentEnabled = cfg.get<boolean>("experimental.blueprint", false);
       const workbenchHiddenViews = normalizeWorkbenchViewIds(
         cfg.get<unknown>("experimental.workbenchHiddenViews", []),
       );
@@ -3583,6 +3614,7 @@ export function createSidebarPanel(deps: SidebarPanelDeps): SidebarPanelProvider
           canvasEnabled,
           canvasPath: ".afx/project.canvas",
           workbenchHiddenViews,
+          blueprintEnabled: blueprintExperimentEnabled,
         },
         // @see docs/specs/214-app-chat-settings/spec.md [FR-8] [FR-10]
         // @see docs/specs/214-app-chat-settings/design.md [DES-SETTINGS-CUSTOM-MODELS]
@@ -3972,6 +4004,22 @@ export function createSidebarPanel(deps: SidebarPanelDeps): SidebarPanelProvider
       await handleGetSettingsSnapshot(requestId);
     } catch (err) {
       log.error("set experimental canvas failed", err instanceof Error ? err : undefined);
+      postError(requestId, err instanceof Error ? err.message : String(err), "settings-toast");
+    }
+  }
+
+  // @see docs/specs/231-app-vscode-blueprint/spec.md [FR-23]
+  async function handleSetExperimentalBlueprintEnabled(
+    requestId: string,
+    enabled: boolean,
+  ): Promise<void> {
+    try {
+      await vscode.workspace
+        .getConfiguration("afx")
+        .update("experimental.blueprint", enabled, vscode.ConfigurationTarget.Global);
+      await handleGetSettingsSnapshot(requestId);
+    } catch (err) {
+      log.error("set experimental Blueprint failed", err instanceof Error ? err : undefined);
       postError(requestId, err instanceof Error ? err.message : String(err), "settings-toast");
     }
   }
@@ -4876,7 +4924,11 @@ export function createSidebarPanel(deps: SidebarPanelDeps): SidebarPanelProvider
     enterBlueprintSpecMode: () => handleSetMode(cryptoRandom(), "spec", false),
     postBlueprintWorkflow(next) {
       blueprintWorkflow = next;
-      post({ type: "chat/blueprintWorkflow", state: next });
+      postBlueprintWorkflowState();
+    },
+    refreshBlueprintAvailability() {
+      postBlueprintWorkflowState();
+      if (chatReady) void handleGetCommands(cryptoRandom());
     },
     resolveWebviewView,
     async sendExternalPrompt(content: string): Promise<void> {

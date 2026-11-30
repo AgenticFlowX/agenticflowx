@@ -4,12 +4,15 @@ import * as path from "node:path";
 
 import * as vscode from "vscode";
 
+import { enableBlueprintForSuite } from "./helpers/blueprint-experiment";
 import { maintenanceInvestigator, scriptedInvestigator } from "./helpers/blueprint-investigator";
 
 const phase = process.env["AFX_BLUEPRINT_RESTART_PHASE"];
 const maintenance = process.env["AFX_BLUEPRINT_RESTART_SCENARIO"] === "maintenance";
 if (phase)
   suite("AFX Blueprint — two-process restart", () => {
+    enableBlueprintForSuite();
+
     test(`restores a durable draft across an actual host restart (${maintenance ? "maintenance" : "inspect"}/${phase})`, async () => {
       const source = process.env["AFX_BLUEPRINT_RESTART_SOURCE"]!;
       const artifact = path.join(source, "..", "blueprint");

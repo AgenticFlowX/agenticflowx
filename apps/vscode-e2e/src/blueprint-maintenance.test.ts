@@ -6,9 +6,12 @@ import * as path from "node:path";
 
 import * as vscode from "vscode";
 
+import { enableBlueprintForSuite } from "./helpers/blueprint-experiment";
 import { maintenanceInvestigator } from "./helpers/blueprint-investigator";
 
 suite("AFX Blueprint — maintenance and Sprint handoff", () => {
+  enableBlueprintForSuite();
+
   test("check is read-only; proposals require review; commands create a pinned external Draft Sprint and return to inquiry", async () => {
     const extension = vscode.extensions.getExtension("agenticflowx.agenticflowx");
     assert.ok(extension);

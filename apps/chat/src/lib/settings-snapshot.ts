@@ -37,6 +37,7 @@ export interface SettingsSnapshotInput {
   intentSlot?: 1 | 2 | 3 | 4;
   intentMinimized?: boolean;
   canvasEnabled?: boolean;
+  blueprintEnabled?: boolean;
   workbenchHiddenViews?: WorkbenchViewId[];
   telemetryEnabled?: boolean;
   vscodeTelemetryEnabled?: boolean;
@@ -102,6 +103,7 @@ export function composeSettingsSnapshot(input: SettingsSnapshotInput): SettingsS
       canvasEnabled: input.canvasEnabled ?? false,
       canvasPath: ".afx/project.canvas",
       workbenchHiddenViews: input.workbenchHiddenViews ?? [],
+      blueprintEnabled: input.blueprintEnabled ?? false,
     },
     diagnostics: { logLevel: input.logLevel?.trim() || "info" },
     telemetry: {

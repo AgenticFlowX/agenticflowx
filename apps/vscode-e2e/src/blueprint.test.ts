@@ -11,7 +11,11 @@ import * as path from "node:path";
 
 import * as vscode from "vscode";
 
+import { enableBlueprintForSuite } from "./helpers/blueprint-experiment";
+
 suite("AFX Blueprint — real host lifecycle", () => {
+  enableBlueprintForSuite();
+
   test("open is passive, attach provides external CodeLens, migration retains intent, detach removes it", async () => {
     const extension = vscode.extensions.getExtension("agenticflowx.agenticflowx");
     assert.ok(extension);
