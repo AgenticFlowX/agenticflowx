@@ -81,7 +81,7 @@ Developers maintaining the Pi adapter and host runtime integration.
 - [ ] The Pi SDK custom-providers adapter (`packages/agent/pi-sdk/src/custom-providers-adapter.ts`) implements the harness-agnostic `HarnessAdapter` contract from `100-package-shared` per `[ADR-0008]`
 - [ ] `~/.pi/agent/models.json` is read only for the Pi RPC track read-only display in `214-app-chat-settings`; AFX never writes it from any code path
 - [ ] Pi RPC and Pi SDK startup args include bundled AFX skills, configured custom skill paths, project trust choice, excluded tools, proxy env, and only the host overlay markdown as an appended system prompt
-- [ ] Pi SDK bundled assets include the Bedrock implementation at the exact relative path resolved by the emitted bootstrap; for Pi 1.5 this is `resources/pi-sdk/bedrock-converse-stream.js`
+- [ ] Pi SDK bundled assets include the Bedrock implementation at the exact relative path resolved by the emitted bootstrap; for Pi 1.5 through 1.7 this is `resources/pi-sdk/bedrock-converse-stream.js`
 - [ ] Pi command provenance (`sourceInfo`) and compaction metadata (`estimatedTokensAfter`, `reason`, `willRetry`) survive adapter normalization into shared contracts
 
 ---

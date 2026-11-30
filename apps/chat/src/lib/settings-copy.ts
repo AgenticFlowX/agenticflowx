@@ -430,10 +430,9 @@ export const SUPPORT = {
   telemetryStatusDisabledByVscodeHint: "VS Code telemetry is off, so analytics is disabled.",
 
   aboutTitle: "About",
-  piTelemetryNote:
-    "Pi telemetry: install/update ping only — no usage data. Toggle via PI_TELEMETRY env var.",
+  piTelemetryNote: "Pi sends no install or update ping (removed in Pi 1.7.0).",
   piTelemetryTooltip:
-    "Pi sends an anonymous version/update ping after major changelog releases. No session, prompt, or usage data.",
+    "Pi 1.7.0 removed its install telemetry and the PI_TELEMETRY switch. AFX analytics are controlled separately above.",
   reportIssueLabel: "Report an issue",
 } as const;
 

@@ -132,13 +132,13 @@ export const auditedOverrides = [
     "@earendil-works/pi-tui",
   ].map((name) => ({
     name,
-    version: "1.5.0",
+    version: "1.7.0",
     license: "MIT",
     repository: "https://github.com/earendil-works/pi",
     licenseFiles: ["scripts/legal/licenses/pi-mit.txt"],
     reason:
       "The Pi npm package declares MIT but omits the monorepo root LICENSE from the published package.",
-    source: "https://github.com/earendil-works/pi/blob/v1.5.0/LICENSE",
+    source: "https://github.com/earendil-works/pi/blob/v1.7.0/LICENSE",
   })),
   ...[
     ["@aws-sdk/credential-provider-http", "3.972.83"],

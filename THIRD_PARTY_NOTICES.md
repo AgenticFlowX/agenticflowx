@@ -5,7 +5,7 @@
 This file is generated from the production bundles and copied runtime assets.
 Do not edit it manually. Run `pnpm legal:write` after `pnpm build`.
 
-Inventory: 260 shipped package-version components.
+Inventory: 261 shipped package-version components.
 
 ## Shipped components
 
@@ -57,6 +57,13 @@ Inventory: 260 shipped package-version components.
 - Repository: https://github.com/aws/aws-sdk-js-v3
 - Included by: Pi SDK bootstrap and providers
 - Exact license evidence: `4186c3f89c23`
+
+### @aws-sdk/credential-provider-node 3.972.82
+
+- License: `Apache-2.0`
+- Repository: https://github.com/aws/aws-sdk-js-v3
+- Included by: Pi SDK bootstrap and providers
+- Exact license evidence: `b659ef9e3ce8`
 
 ### @aws-sdk/credential-provider-node 3.972.93
 
@@ -177,61 +184,61 @@ Inventory: 260 shipped package-version components.
 - Included by: Workbench webview
 - Exact license evidence: `537607e3f153`
 
-### @earendil-works/pi-agent-core 1.5.0
+### @earendil-works/pi-agent-core 1.7.0
 
 - License: `MIT`
 - Repository: https://github.com/earendil-works/pi
 - Included by: Pi SDK bootstrap and providers
-- Exact license evidence: `4f6a1985796d`
+- Exact license evidence: `0567286d50b2`
 
-### @earendil-works/pi-ai 1.5.0
-
-- License: `MIT`
-- Repository: https://github.com/earendil-works/pi
-- Included by: Pi SDK bootstrap and providers
-- Exact license evidence: `4f6a1985796d`
-
-### @earendil-works/pi-codemode 1.5.0
+### @earendil-works/pi-ai 1.7.0
 
 - License: `MIT`
 - Repository: https://github.com/earendil-works/pi
 - Included by: Pi SDK bootstrap and providers
-- Exact license evidence: `4f6a1985796d`
+- Exact license evidence: `0567286d50b2`
 
-### @earendil-works/pi-coding-agent 1.5.0
+### @earendil-works/pi-codemode 1.7.0
+
+- License: `MIT`
+- Repository: https://github.com/earendil-works/pi
+- Included by: Pi SDK bootstrap and providers
+- Exact license evidence: `0567286d50b2`
+
+### @earendil-works/pi-coding-agent 1.7.0
 
 - License: `MIT`
 - Repository: https://github.com/earendil-works/pi
 - Included by: Pi SDK bootstrap and providers, Pi export templates, Pi interactive themes and assets
-- Exact license evidence: `4f6a1985796d`
+- Exact license evidence: `0567286d50b2`
 
-### @earendil-works/pi-mcp 1.5.0
-
-- License: `MIT`
-- Repository: https://github.com/earendil-works/pi
-- Included by: Pi SDK bootstrap and providers
-- Exact license evidence: `4f6a1985796d`
-
-### @earendil-works/pi-schema 1.5.0
+### @earendil-works/pi-mcp 1.7.0
 
 - License: `MIT`
 - Repository: https://github.com/earendil-works/pi
 - Included by: Pi SDK bootstrap and providers
-- Exact license evidence: `4f6a1985796d`
+- Exact license evidence: `0567286d50b2`
 
-### @earendil-works/pi-telemetry 1.5.0
-
-- License: `MIT`
-- Repository: https://github.com/earendil-works/pi
-- Included by: Pi SDK bootstrap and providers
-- Exact license evidence: `4f6a1985796d`
-
-### @earendil-works/pi-tui 1.5.0
+### @earendil-works/pi-schema 1.7.0
 
 - License: `MIT`
 - Repository: https://github.com/earendil-works/pi
 - Included by: Pi SDK bootstrap and providers
-- Exact license evidence: `4f6a1985796d`
+- Exact license evidence: `0567286d50b2`
+
+### @earendil-works/pi-telemetry 1.7.0
+
+- License: `MIT`
+- Repository: https://github.com/earendil-works/pi
+- Included by: Pi SDK bootstrap and providers
+- Exact license evidence: `0567286d50b2`
+
+### @earendil-works/pi-tui 1.7.0
+
+- License: `MIT`
+- Repository: https://github.com/earendil-works/pi
+- Included by: Pi SDK bootstrap and providers
+- Exact license evidence: `0567286d50b2`
 
 ### @floating-ui/core 1.8.0
 
@@ -268,7 +275,7 @@ Inventory: 260 shipped package-version components.
 - Included by: JetBrains Mono webfonts in Chat, JetBrains Mono webfonts in Workbench
 - Exact license evidence: `403581b69dac`
 
-### @google/genai 2.21.0
+### @google/genai 3.6.1
 
 - License: `Apache-2.0`
 - Repository: https://github.com/googleapis/js-genai
@@ -975,13 +982,6 @@ Inventory: 260 shipped package-version components.
 - Included by: Pi SDK bootstrap and providers
 - Exact license evidence: `f65c5d9f22a3`
 
-### grok-mermaid 0.2.3
-
-- License: `Apache-2.0`
-- Repository: https://github.com/xl0/grok-mermaid
-- Included by: Pi SDK bootstrap and providers
-- Exact license evidence: `d7aefc126206`
-
 ### has-flag 4.0.0
 
 - License: `MIT`
@@ -1121,6 +1121,13 @@ Inventory: 260 shipped package-version components.
 - Repository: wooorm/longest-streak
 - Included by: Chat webview, Workbench webview
 - Exact license evidence: `9f084fac69d8`
+
+### lovely-mermaid 0.3.3
+
+- License: `Apache-2.0`
+- Repository: https://github.com/xl0/lovely-mermaid
+- Included by: Pi SDK bootstrap and providers
+- Exact license evidence: `d7aefc126206`
 
 ### lru-cache 11.5.3
 
@@ -1451,7 +1458,7 @@ Inventory: 260 shipped package-version components.
 - Included by: Pi SDK bootstrap and providers
 - Exact license evidence: `182caebbe3ce`
 
-### openai 7.19.0
+### openai 7.59.0
 
 - License: `Apache-2.0`
 - Repository: https://github.com/openai/openai-node
@@ -1710,7 +1717,7 @@ Inventory: 260 shipped package-version components.
 - Included by: Pi SDK bootstrap and providers
 - Exact license evidence: `baaa39822b65`
 
-### undici 8.12.3
+### undici 8.12.4
 
 - License: `MIT`
 - Repository: https://github.com/nodejs/undici
@@ -1834,14 +1841,14 @@ Inventory: 260 shipped package-version components.
 - **@aws-sdk/credential-provider-http@3.972.83** — This internal AWS SDK package declares Apache-2.0 but omits the monorepo root LICENSE from its npm artifact. Source: https://github.com/aws/aws-sdk-js-v3/blob/main/LICENSE
 - **@aws-sdk/credential-provider-login@3.972.88** — This internal AWS SDK package declares Apache-2.0 but omits the monorepo root LICENSE from its npm artifact. Source: https://github.com/aws/aws-sdk-js-v3/blob/main/LICENSE
 - **@aws-sdk/nested-clients@3.998.0** — This internal AWS SDK package declares Apache-2.0 but omits the monorepo root LICENSE from its npm artifact. Source: https://github.com/aws/aws-sdk-js-v3/blob/main/LICENSE
-- **@earendil-works/pi-agent-core@1.5.0** — The Pi npm package declares MIT but omits the monorepo root LICENSE from the published package. Source: https://github.com/earendil-works/pi/blob/v1.5.0/LICENSE
-- **@earendil-works/pi-ai@1.5.0** — The Pi npm package declares MIT but omits the monorepo root LICENSE from the published package. Source: https://github.com/earendil-works/pi/blob/v1.5.0/LICENSE
-- **@earendil-works/pi-codemode@1.5.0** — The Pi npm package declares MIT but omits the monorepo root LICENSE from the published package. Source: https://github.com/earendil-works/pi/blob/v1.5.0/LICENSE
-- **@earendil-works/pi-coding-agent@1.5.0** — The Pi npm package declares MIT but omits the monorepo root LICENSE from the published package. Source: https://github.com/earendil-works/pi/blob/v1.5.0/LICENSE
-- **@earendil-works/pi-mcp@1.5.0** — The Pi npm package declares MIT but omits the monorepo root LICENSE from the published package. Source: https://github.com/earendil-works/pi/blob/v1.5.0/LICENSE
-- **@earendil-works/pi-schema@1.5.0** — The Pi npm package declares MIT but omits the monorepo root LICENSE from the published package. Source: https://github.com/earendil-works/pi/blob/v1.5.0/LICENSE
-- **@earendil-works/pi-telemetry@1.5.0** — The Pi npm package declares MIT but omits the monorepo root LICENSE from the published package. Source: https://github.com/earendil-works/pi/blob/v1.5.0/LICENSE
-- **@earendil-works/pi-tui@1.5.0** — The Pi npm package declares MIT but omits the monorepo root LICENSE from the published package. Source: https://github.com/earendil-works/pi/blob/v1.5.0/LICENSE
+- **@earendil-works/pi-agent-core@1.7.0** — The Pi npm package declares MIT but omits the monorepo root LICENSE from the published package. Source: https://github.com/earendil-works/pi/blob/v1.7.0/LICENSE
+- **@earendil-works/pi-ai@1.7.0** — The Pi npm package declares MIT but omits the monorepo root LICENSE from the published package. Source: https://github.com/earendil-works/pi/blob/v1.7.0/LICENSE
+- **@earendil-works/pi-codemode@1.7.0** — The Pi npm package declares MIT but omits the monorepo root LICENSE from the published package. Source: https://github.com/earendil-works/pi/blob/v1.7.0/LICENSE
+- **@earendil-works/pi-coding-agent@1.7.0** — The Pi npm package declares MIT but omits the monorepo root LICENSE from the published package. Source: https://github.com/earendil-works/pi/blob/v1.7.0/LICENSE
+- **@earendil-works/pi-mcp@1.7.0** — The Pi npm package declares MIT but omits the monorepo root LICENSE from the published package. Source: https://github.com/earendil-works/pi/blob/v1.7.0/LICENSE
+- **@earendil-works/pi-schema@1.7.0** — The Pi npm package declares MIT but omits the monorepo root LICENSE from the published package. Source: https://github.com/earendil-works/pi/blob/v1.7.0/LICENSE
+- **@earendil-works/pi-telemetry@1.7.0** — The Pi npm package declares MIT but omits the monorepo root LICENSE from the published package. Source: https://github.com/earendil-works/pi/blob/v1.7.0/LICENSE
+- **@earendil-works/pi-tui@1.7.0** — The Pi npm package declares MIT but omits the monorepo root LICENSE from the published package. Source: https://github.com/earendil-works/pi/blob/v1.7.0/LICENSE
 - **@isaacs/nonrecursive-glob-match@1.0.3** — The npm artifact omits repository metadata; retain its complete license and link to the upstream repository. Source: https://github.com/isaacs/nonrecursive-glob-match
 - **data-uri-to-buffer@4.0.1** — The npm artifact carries its exact MIT license in README.md rather than a LICENSE file. Source: https://github.com/TooTallNate/node-data-uri-to-buffer/blob/85cd8c854aefbf1bb636789d80364cfac8ea1583/README.md#license
 - **highlight.js@11.9.0** — Pi ships a prebuilt Highlight.js 11.9.0 browser runtime whose version differs from its Node dependency. Source: https://github.com/highlightjs/highlight.js
@@ -1896,6 +1903,34 @@ Used by: @xyflow/react@12.12.0, @xyflow/system@0.0.83
 MIT License
 
 Copyright (c) 2019-2025 webkid GmbH
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+~~~~
+
+### 0567286d50b2
+
+Used by: @earendil-works/pi-agent-core@1.7.0, @earendil-works/pi-ai@1.7.0, @earendil-works/pi-codemode@1.7.0, @earendil-works/pi-coding-agent@1.7.0, @earendil-works/pi-mcp@1.7.0, @earendil-works/pi-schema@1.7.0, @earendil-works/pi-telemetry@1.7.0, @earendil-works/pi-tui@1.7.0
+
+~~~~text
+MIT License
+
+Copyright (c) 2026 Earendil Inc.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -3520,34 +3555,6 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR
 IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ~~~~
 
-### 4f6a1985796d
-
-Used by: @earendil-works/pi-agent-core@1.5.0, @earendil-works/pi-ai@1.5.0, @earendil-works/pi-codemode@1.5.0, @earendil-works/pi-coding-agent@1.5.0, @earendil-works/pi-mcp@1.5.0, @earendil-works/pi-schema@1.5.0, @earendil-works/pi-telemetry@1.5.0, @earendil-works/pi-tui@1.5.0
-
-~~~~text
-MIT License
-
-Copyright (c) 2025 Mario Zechner
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-~~~~
-
 ### 50a6b24f8def
 
 Used by: ecdsa-sig-formatter@1.0.11
@@ -3983,7 +3990,7 @@ THE SOFTWARE.
 
 ### 636eb7d79da9
 
-Used by: openai@7.19.0
+Used by: openai@7.59.0
 
 ~~~~text
                                  Apache License
@@ -5032,7 +5039,7 @@ SOFTWARE.
 
 ### a6db8096b270
 
-Used by: undici@8.12.3
+Used by: undici@8.12.4
 
 ~~~~text
 MIT License
@@ -5222,7 +5229,7 @@ SOFTWARE.
 
 ### b659ef9e3ce8
 
-Used by: @aws-sdk/credential-provider-env@3.972.81, @aws-sdk/credential-provider-ini@3.973.26, @aws-sdk/credential-provider-node@3.972.93, @aws-sdk/token-providers@3.1127.0, @aws-sdk/token-providers@3.1162.0, @aws-sdk/xml-builder@3.972.42, @smithy/credential-provider-imds@4.5.2, @smithy/fetch-http-handler@5.8.0, @smithy/node-http-handler@4.12.1, @smithy/node-http-handler@4.14.2, @smithy/signature-v4@5.7.5
+Used by: @aws-sdk/credential-provider-env@3.972.81, @aws-sdk/credential-provider-ini@3.973.26, @aws-sdk/credential-provider-node@3.972.82, @aws-sdk/credential-provider-node@3.972.93, @aws-sdk/token-providers@3.1127.0, @aws-sdk/token-providers@3.1162.0, @aws-sdk/xml-builder@3.972.42, @smithy/credential-provider-imds@4.5.2, @smithy/fetch-http-handler@5.8.0, @smithy/node-http-handler@4.12.1, @smithy/node-http-handler@4.14.2, @smithy/signature-v4@5.7.5
 
 ~~~~text
 Apache License
@@ -5748,7 +5755,7 @@ SOFTWARE.
 
 ### cfc7749b96f6
 
-Used by: @google/genai@2.21.0, gaxios@7.3.1, gcp-metadata@8.1.2, google-auth-library@10.9.1, google-logging-utils@1.1.3
+Used by: @google/genai@3.6.1, gaxios@7.3.1, gcp-metadata@8.1.2, google-auth-library@10.9.1, google-logging-utils@1.1.3
 
 ~~~~text
 
@@ -6015,7 +6022,7 @@ SOFTWARE.
 
 ### d7aefc126206
 
-Used by: grok-mermaid@0.2.3
+Used by: lovely-mermaid@0.3.3
 
 ~~~~text
 Copyright 2023-2026 SpaceXAI
