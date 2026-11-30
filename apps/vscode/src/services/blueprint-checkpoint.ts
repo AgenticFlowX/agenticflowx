@@ -1,9 +1,10 @@
 import { createHash, randomUUID } from "node:crypto";
-import { lstat, mkdir, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
+import { lstat, mkdir, readdir, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import { isPortableRelativePath } from "./blueprint-artifacts";
 import type { InvestigationResult } from "./blueprint-investigation";
+import { BoundedFileError, readBoundedFile } from "./bounded-file";
 
 export interface BlueprintCheckpoint {
   version: 1;
@@ -135,14 +136,16 @@ export function createBlueprintCheckpointStore(directory: string) {
       parentRevision: string | null,
     ): Promise<BlueprintCheckpoint | undefined> {
       const file = path.join(directory, key(root));
-      const info = await lstat(file).catch((error: NodeJS.ErrnoException) => {
-        if (error.code === "ENOENT") return undefined;
-        throw error;
-      });
-      if (!info) return undefined;
-      if (!info.isFile() || info.isSymbolicLink() || info.size > MAX_BYTES)
-        throw new Error("Unsafe investigation checkpoint.");
-      const record = JSON.parse(await readFile(file, "utf8")) as BlueprintCheckpoint;
+      const bytes = await readBoundedFile(file, { maxBytes: MAX_BYTES, rejectSymlink: true }).catch(
+        (error: unknown) => {
+          if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined;
+          if (error instanceof BoundedFileError)
+            throw new Error("Unsafe investigation checkpoint.");
+          throw error;
+        },
+      );
+      if (!bytes) return undefined;
+      const record = JSON.parse(bytes.toString("utf8")) as BlueprintCheckpoint;
       validate(record);
       if (
         path.resolve(record.root) !== path.resolve(root) ||

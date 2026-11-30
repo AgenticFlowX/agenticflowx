@@ -5,12 +5,13 @@
  * @see docs/specs/231-app-vscode-blueprint/design.md [DES-FORMAT] [DES-STORAGE] [DES-ERR]
  */
 import { randomUUID } from "node:crypto";
-import { lstat, mkdir, readFile, readdir, rename, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, rename, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import { generatedBlueprintSection } from "./blueprint-reader";
 import { portableBlueprintSchema, validatePortableBlueprint } from "./blueprint-validation";
 import { ensureArtifactParent, withBlueprintLock } from "./blueprint-writer";
+import { readBoundedFile } from "./bounded-file";
 
 export const BLUEPRINT_SCHEMA_VERSION = 3;
 export const BLUEPRINT_MANIFEST = "blueprint.json";
@@ -377,12 +378,16 @@ export async function openBlueprint(artifactRootOrManifest: string): Promise<Blu
       Promise.reject(new Error("Blueprint has an interrupted operation that requires recovery.")),
     () => undefined,
   );
-  const manifestInfo = await lstat(manifestPath);
-  if (!manifestInfo.isFile() || manifestInfo.isSymbolicLink())
-    throw new Error("Blueprint manifest must be a regular file, not a symlink.");
-  if (manifestInfo.size > BLUEPRINT_MAX_BYTES)
-    throw new Error("Blueprint manifest exceeds the 2 MiB safety limit.");
-  const parsed: unknown = JSON.parse(await readFile(manifestPath, "utf8"));
+  const manifestBytes = await readBoundedFile(manifestPath, {
+    maxBytes: BLUEPRINT_MAX_BYTES,
+    rejectSymlink: true,
+    messages: {
+      symlink: "Blueprint manifest must be a regular file, not a symlink.",
+      "not-file": "Blueprint manifest must be a regular file, not a symlink.",
+      "too-large": "Blueprint manifest exceeds the 2 MiB safety limit.",
+    },
+  });
+  const parsed: unknown = JSON.parse(manifestBytes.toString("utf8"));
   return validateBlueprintManifest(parsed);
 }
 
@@ -410,9 +415,15 @@ export async function updateBlueprint(
     if (reader) {
       await ensureArtifactParent(artifactRoot, "blueprint.md");
       const file = path.join(artifactRoot, "blueprint.md");
-      if ((await stat(file)).size > BLUEPRINT_MAX_BYTES)
-        throw new Error("Blueprint reader exceeds the 2 MiB limit.");
-      const before = await readFile(file, "utf8");
+      const before = (
+        await readBoundedFile(file, {
+          maxBytes: BLUEPRINT_MAX_BYTES,
+          messages: {
+            "not-file": "Blueprint reader must be a regular file.",
+            "too-large": "Blueprint reader exceeds the 2 MiB limit.",
+          },
+        })
+      ).toString("utf8");
       const after = reader(before, next);
       if (Buffer.byteLength(after) > BLUEPRINT_MAX_BYTES)
         throw new Error("Updated reader exceeds the 2 MiB limit.");
@@ -426,7 +437,11 @@ export async function updateBlueprint(
       if (Buffer.byteLength(recovery) > 12 * 1024 * 1024)
         throw new Error("Reader recovery record exceeds its limit.");
       await atomicWrite(transaction, recovery);
-      if ((await readFile(file, "utf8")) !== before) {
+      const readerNow = await readBoundedFile(file, { maxBytes: BLUEPRINT_MAX_BYTES }).then(
+        (bytes) => bytes.toString("utf8"),
+        () => null,
+      );
+      if (readerNow !== before) {
         await rm(transaction);
         throw new Error("Blueprint reader changed before apply; review and retry.");
       }
@@ -461,9 +476,14 @@ export async function recoverBlueprintReader(root: string): Promise<void> {
   await withBlueprintLock(root, async () => {
     const file = path.join(root, BLUEPRINT_TRANSACTION);
     await ensureArtifactParent(root, BLUEPRINT_TRANSACTION);
-    if ((await stat(file)).size > 12 * 1024 * 1024)
-      throw new Error("Recovery record exceeds its limit.");
-    const record = JSON.parse(await readFile(file, "utf8")) as {
+    const recordBytes = await readBoundedFile(file, {
+      maxBytes: 12 * 1024 * 1024,
+      messages: {
+        "not-file": "Recovery record must be a regular file.",
+        "too-large": "Recovery record exceeds its limit.",
+      },
+    });
+    const record = JSON.parse(recordBytes.toString("utf8")) as {
       kind: string;
       before: { manifest: BlueprintManifest; reader: string };
       after: { manifest: BlueprintManifest; reader: string };

@@ -5,13 +5,15 @@
  * @see docs/specs/231-app-vscode-blueprint/design.md [DES-DATA] [DES-API] [DES-ERR]
  */
 import { createHash } from "node:crypto";
-import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 
 import * as vscode from "vscode";
 
+import { BoundedFileError, readBoundedFile } from "./bounded-file";
 import type { ProjectContext } from "./project-context";
 
+/** Upper bound for a manifest read during repository inventory. */
+const MAX_MANIFEST_BYTES = 2 * 1024 * 1024;
 export interface MetadataObservation {
   path: string;
   kind: "package-json" | "manifest";
@@ -74,8 +76,14 @@ export async function inspectProjectMetadata(
   for (const relativePath of candidates) {
     const location = path.join(project.rootUri.fsPath, relativePath);
     try {
-      if (!(await stat(location)).isFile()) continue;
-      const content = await readFile(location, "utf8");
+      const content = await readBoundedFile(location, { maxBytes: MAX_MANIFEST_BYTES }).then(
+        (bytes) => bytes.toString("utf8"),
+        (error: unknown) => {
+          if (error instanceof BoundedFileError && error.problem === "not-file") return null;
+          throw error;
+        },
+      );
+      if (content === null) continue;
       let scripts: string[] = [];
       const entryPoints: string[] = [];
       if (path.basename(relativePath) === "package.json") {

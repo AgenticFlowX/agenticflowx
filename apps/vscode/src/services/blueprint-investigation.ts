@@ -5,7 +5,7 @@
  */
 import { execFile } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
-import { lstat, readFile, readdir, realpath } from "node:fs/promises";
+import { readdir, realpath } from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
 
@@ -13,6 +13,7 @@ import type { AgentManager } from "@afx/shared";
 
 import { isPortableRelativePath } from "./blueprint-artifacts";
 import { listBlueprintFiles, summarizeBlueprintInventory } from "./blueprint-discovery";
+import { readBoundedFile } from "./bounded-file";
 import type { SelectedDocumentObservation, SymbolObservation } from "./repository-blueprint";
 
 const exec = promisify(execFile);
@@ -185,10 +186,11 @@ export async function readBlueprintSource(
     throw new Error("File escapes the inspected root.");
   if (!allowed(relative.split(path.sep).join("/")))
     throw new Error("Resolved file is excluded from inspection.");
-  const info = await lstat(canonical);
-  if (!info.isFile() || info.size > 1024 * 1024)
-    throw new Error("File is not a bounded text source (maximum 1 MiB).");
-  const bytes = await readFile(canonical);
+  const bounded = "File is not a bounded text source (maximum 1 MiB).";
+  const bytes = await readBoundedFile(canonical, {
+    maxBytes: 1024 * 1024,
+    messages: { "not-file": bounded, "too-large": bounded },
+  });
   if (bytes.includes(0)) throw new Error("Binary file excluded.");
   return bytes.toString("utf8");
 }

@@ -5,7 +5,7 @@
  */
 import { execFile } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
-import { readFile, realpath, stat } from "node:fs/promises";
+import { readFile, realpath } from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
 
@@ -23,6 +23,7 @@ import {
 import { updateBlueprintReader } from "./blueprint-reader";
 import { validatePortableBlueprint } from "./blueprint-validation";
 import { atomicJson, withBlueprintLock } from "./blueprint-writer";
+import { BoundedFileError, readBoundedFile } from "./bounded-file";
 import type { SymbolObservation } from "./repository-blueprint";
 
 export interface BlueprintModel {
@@ -321,12 +322,11 @@ export async function reconcileBlueprintModel(
       const relative = path.relative(await realpath(codeRoot), canonical);
       if (relative === ".." || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative))
         throw new Error("Unbound source.");
-      if ((await stat(canonical)).size > 1024 * 1024)
-        throw new Error("Source exceeds the bounded comparison size.");
-      (digest(await readFile(canonical)) === item.contentHash
-        ? changes.current
-        : changes.changed
-      ).push(file);
+      const sourceBytes = await readBoundedFile(canonical, {
+        maxBytes: 1024 * 1024,
+        messages: { "too-large": "Source exceeds the bounded comparison size." },
+      });
+      (digest(sourceBytes) === item.contentHash ? changes.current : changes.changed).push(file);
     } catch {
       changes.unknown.push(file);
     }
@@ -356,8 +356,14 @@ export async function reconcileBlueprintModel(
       const relative = path.relative(await realpath(codeRoot), location);
       if (relative === ".." || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative))
         continue;
-      if ((await stat(location)).size > 1024 * 1024) continue;
-      const contentHash = digest(await readFile(location));
+      const addedBytes = await readBoundedFile(location, { maxBytes: 1024 * 1024 }).catch(
+        (error: unknown) => {
+          if (error instanceof BoundedFileError) return undefined;
+          throw error;
+        },
+      );
+      if (!addedBytes) continue;
+      const contentHash = digest(addedBytes);
       for (const missing of changes.missing)
         if (evidence.get(missing)?.contentHash === contentHash)
           changes.renameCandidates.push({
