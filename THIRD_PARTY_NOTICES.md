@@ -5,7 +5,7 @@
 This file is generated from the production bundles and copied runtime assets.
 Do not edit it manually. Run `pnpm legal:write` after `pnpm build`.
 
-Inventory: 261 shipped package-version components.
+Inventory: 258 shipped package-version components.
 
 ## Shipped components
 
@@ -281,13 +281,6 @@ Inventory: 261 shipped package-version components.
 - Repository: https://github.com/googleapis/js-genai
 - Included by: Pi SDK bootstrap and providers
 - Exact license evidence: `cfc7749b96f6`
-
-### @isaacs/nonrecursive-glob-match 1.0.3
-
-- License: `BlueOak-1.0.0`
-- Repository: https://github.com/isaacs/nonrecursive-glob-match
-- Included by: Pi SDK bootstrap and providers
-- Exact license evidence: `8a1af140fdfb`
 
 ### @radix-ui/number 1.1.3
 
@@ -688,13 +681,6 @@ Inventory: 261 shipped package-version components.
 - Included by: Chat webview, Workbench webview
 - Exact license evidence: `63cb98b3f6ab`
 
-### balanced-match 4.0.4
-
-- License: `MIT`
-- Repository: https://github.com/juliangruber/balanced-match
-- Included by: Pi SDK bootstrap and providers
-- Exact license evidence: `d408f38ffa33`
-
 ### base64-js 1.5.1
 
 - License: `MIT`
@@ -715,13 +701,6 @@ Inventory: 261 shipped package-version components.
 - Repository: https://github.com/bowser-js/bowser
 - Included by: Pi SDK bootstrap and providers
 - Exact license evidence: `dfde54fedc27`
-
-### brace-expansion 5.0.12
-
-- License: `MIT`
-- Repository: https://github.com/juliangruber/brace-expansion
-- Included by: Pi SDK bootstrap and providers
-- Exact license evidence: `9c63a23124d6`
 
 ### buffer-equal-constant-time 1.0.1
 
@@ -779,7 +758,7 @@ Inventory: 261 shipped package-version components.
 - Included by: Chat webview, Workbench webview
 - Exact license evidence: `ca4662cb5d1b`
 
-### cross-spawn 7.0.6
+### cross-spawn 7.1.2
 
 - License: `MIT`
 - Repository: https://github.com/moxystudio/node-cross-spawn
@@ -874,7 +853,7 @@ Inventory: 261 shipped package-version components.
 
 - License: `MIT`
 - Repository: wooorm/devlop
-- Included by: Chat webview
+- Included by: Chat webview, Workbench webview
 - Exact license evidence: `6f296a5eccc1`
 
 ### diff 8.0.4
@@ -1136,7 +1115,7 @@ Inventory: 261 shipped package-version components.
 - Included by: Pi SDK bootstrap and providers
 - Exact license evidence: `8a1af140fdfb`
 
-### lucide-react 1.59.0
+### lucide-react 1.84.0
 
 - License: `ISC`
 - Repository: https://github.com/lucide-icons/lucide
@@ -1430,7 +1409,7 @@ Inventory: 261 shipped package-version components.
 - Included by: Chat webview, Workbench webview
 - Exact license evidence: `dd1081884a92`
 
-### minimatch 11.0.3
+### minimatch 11.0.27
 
 - License: `BlueOak-1.0.0`
 - Repository: https://github.com/isaacs/minimatch
@@ -1549,7 +1528,7 @@ Inventory: 261 shipped package-version components.
 - Included by: Chat webview, Workbench webview
 - Exact license evidence: `88de0af64f3f`
 
-### react-resizable-panels 4.14.6
+### react-resizable-panels 4.27.0
 
 - License: `MIT`
 - Repository: https://github.com/bvaughn/react-resizable-panels
@@ -1619,7 +1598,7 @@ Inventory: 261 shipped package-version components.
 - Included by: Chat webview, Workbench webview
 - Exact license evidence: `da6d3703ed11`
 
-### semver 7.8.5
+### semver 7.8.6
 
 - License: `ISC`
 - Repository: https://github.com/npm/node-semver
@@ -1682,7 +1661,7 @@ Inventory: 261 shipped package-version components.
 - Included by: Pi SDK bootstrap and providers
 - Exact license evidence: `5c932d88256b`
 
-### tailwind-merge 3.7.0
+### tailwind-merge 3.7.1
 
 - License: `MIT`
 - Repository: https://github.com/dcastil/tailwind-merge
@@ -1815,7 +1794,7 @@ Inventory: 261 shipped package-version components.
 - Included by: Pi SDK bootstrap and providers
 - Exact license evidence: `4ec3d4c66cd8`
 
-### ws 8.21.0
+### ws 8.23.4
 
 - License: `MIT`
 - Repository: https://github.com/websockets/ws
@@ -1849,7 +1828,6 @@ Inventory: 261 shipped package-version components.
 - **@earendil-works/pi-schema@1.7.0** — The Pi npm package declares MIT but omits the monorepo root LICENSE from the published package. Source: https://github.com/earendil-works/pi/blob/v1.7.0/LICENSE
 - **@earendil-works/pi-telemetry@1.7.0** — The Pi npm package declares MIT but omits the monorepo root LICENSE from the published package. Source: https://github.com/earendil-works/pi/blob/v1.7.0/LICENSE
 - **@earendil-works/pi-tui@1.7.0** — The Pi npm package declares MIT but omits the monorepo root LICENSE from the published package. Source: https://github.com/earendil-works/pi/blob/v1.7.0/LICENSE
-- **@isaacs/nonrecursive-glob-match@1.0.3** — The npm artifact omits repository metadata; retain its complete license and link to the upstream repository. Source: https://github.com/isaacs/nonrecursive-glob-match
 - **data-uri-to-buffer@4.0.1** — The npm artifact carries its exact MIT license in README.md rather than a LICENSE file. Source: https://github.com/TooTallNate/node-data-uri-to-buffer/blob/85cd8c854aefbf1bb636789d80364cfac8ea1583/README.md#license
 - **highlight.js@11.9.0** — Pi ships a prebuilt Highlight.js 11.9.0 browser runtime whose version differs from its Node dependency. Source: https://github.com/highlightjs/highlight.js
 - **marked@18.0.11** — Pi ships Marked as a prebuilt browser runtime rather than an installed runtime package. Source: https://github.com/markedjs/marked
@@ -2941,7 +2919,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ### 2b29dcfe0d64
 
-Used by: ws@8.21.0
+Used by: ws@8.23.4
 
 ~~~~text
 Copyright (c) 2011 Einar Otto Stangvik <einaros@gmail.com>
@@ -2968,7 +2946,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ### 2c7c5d22ed5a
 
-Used by: minimatch@11.0.3
+Used by: minimatch@11.0.27
 
 ~~~~text
 # Blue Oak Model License
@@ -3535,7 +3513,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 ### 4ec3d4c66cd8
 
-Used by: isexe@2.0.0, semver@7.8.5, which@2.0.2
+Used by: isexe@2.0.0, semver@7.8.6, which@2.0.2
 
 ~~~~text
 The ISC License
@@ -4767,7 +4745,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ### 8a1af140fdfb
 
-Used by: @isaacs/nonrecursive-glob-match@1.0.3, lru-cache@11.5.3
+Used by: lru-cache@11.5.3
 
 ~~~~text
 # Blue Oak Model License
@@ -4922,36 +4900,6 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### 9c63a23124d6
-
-Used by: brace-expansion@5.0.12
-
-~~~~text
-MIT License
-
-Copyright Julian Gruber <julian@juliangruber.com>
-
-TypeScript port Copyright Isaac Z. Schlueter <i@izs.me>
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-~~~~
-
 ### 9f084fac69d8
 
 Used by: longest-streak@3.1.0, trim-lines@3.0.1
@@ -5067,7 +5015,7 @@ SOFTWARE.
 
 ### a8f1e0280bf1
 
-Used by: react-resizable-panels@4.14.6
+Used by: react-resizable-panels@4.27.0
 
 ~~~~text
 The MIT License (MIT)
@@ -5095,7 +5043,7 @@ SOFTWARE.
 
 ### aaa78451b6fe
 
-Used by: cross-spawn@7.0.6, proper-lockfile@4.1.2
+Used by: cross-spawn@7.1.2, proper-lockfile@4.1.2
 
 ~~~~text
 The MIT License (MIT)
@@ -5151,7 +5099,7 @@ SOFTWARE.
 
 ### b495047bd93a
 
-Used by: lucide-react@1.59.0
+Used by: lucide-react@1.84.0
 
 ~~~~text
 ISC License
@@ -5962,39 +5910,9 @@ Used by: @google/genai@3.6.1, gaxios@7.3.1, gcp-metadata@8.1.2, google-auth-libr
    limitations under the License.
 ~~~~
 
-### d408f38ffa33
-
-Used by: balanced-match@4.0.4
-
-~~~~text
-(MIT)
-
-Original code Copyright Julian Gruber <julian@juliangruber.com>
-
-Port to TypeScript Copyright Isaac Z. Schlueter <i@izs.me>
-
-Permission is hereby granted, free of charge, to any person obtaining a copy of
-this software and associated documentation files (the "Software"), to deal in
-the Software without restriction, including without limitation the rights to
-use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
-of the Software, and to permit persons to whom the Software is furnished to do
-so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-~~~~
-
 ### d4c70c7ce38c
 
-Used by: tailwind-merge@3.7.0
+Used by: tailwind-merge@3.7.1
 
 ~~~~text
 MIT License
