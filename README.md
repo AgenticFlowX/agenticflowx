@@ -448,7 +448,7 @@ claude plugin marketplace add AgenticFlowX/afx
 claude plugin install afx@afx --scope user
 ```
 
-Restart Claude Code or run `/reload-plugins`, then verify with `/afx:hello`. The core plugin contains 18 skills; use `/afx:scaffold init` to set up a new project's AFX configuration and document directories. User scope makes the plugin available across projects; project scope enables it only in that project.
+Restart Claude Code or run `/reload-plugins`, then verify with `/afx:hello`. The core plugin contains 19 skills; use `/afx:scaffold init` to set up a new project's AFX configuration and document directories. User scope makes the plugin available across projects; project scope enables it only in that project.
 
 Plugin commands include the namespace: `/afx:spec`, `/afx:task`, and `/afx:hello`. Role plugins use the same convention: install `afx-dev@afx` for commands such as `/afx-dev:tdd`. The afx-cli installer uses `/afx-spec`, `/afx-task`, and `/afx-hello` instead.
 

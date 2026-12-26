@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "pack": "agenticflowx",
-  "generatedBy": "generated from SKILL.md frontmatter; edit skills, not this file",
+  "generatedBy": "scripts/build-command-catalog.mjs from canonical SKILL.md frontmatter",
   "aliases": {
     "/afx-task summary": "/afx-task brief",
     "/afx-dash graduate --to standard": "/afx-dash graduate --to full"
@@ -12,7 +12,7 @@
   "skills": [
     {
       "id": "afx-adr",
-      "description": "ADR management \u2014 create, review, list, and supersede Architecture Decision Records",
+      "description": "ADR management — create, review, list, and supersede Architecture Decision Records",
       "subcommands": [
         "create",
         "review",
@@ -32,8 +32,38 @@
       ]
     },
     {
+      "id": "afx-blueprint",
+      "description": "Understand and maintain an optional repository Blueprint — ask, check changes, review updates and hand selected context to a Sprint",
+      "subcommands": [
+        "inspect",
+        "open",
+        "attach",
+        "read",
+        "check",
+        "update",
+        "rebuild",
+        "continue",
+        "review",
+        "apply",
+        "reject",
+        "sprint",
+        "end"
+      ],
+      "argumentHint": "inspect | open | attach | read | check | update | rebuild | continue | review | apply | reject | sprint | end",
+      "mutationClass": "docs-write",
+      "contextProfile": "targeted",
+      "owner": "@rix",
+      "tags": [
+        "workflow",
+        "blueprint",
+        "explore",
+        "source-evidence",
+        "sprint"
+      ]
+    },
+    {
       "id": "afx-check",
-      "description": "Quality gates and compliance \u2014 trace execution paths, audit annotations, verify cross-references, and run all checks against spec requirements",
+      "description": "Quality gates and compliance — trace execution paths, audit annotations, verify cross-references, and run all checks against spec requirements",
       "subcommands": [
         "path",
         "trace",
@@ -57,7 +87,7 @@
     },
     {
       "id": "afx-context",
-      "description": "Session context transfer \u2014 save detailed context bundles for agent handoff, load previous context, track spec evolution, and analyze cross-feature impact",
+      "description": "Session context transfer — save detailed context bundles for agent handoff, load previous context, track spec evolution, and analyze cross-feature impact",
       "subcommands": [
         "save",
         "load",
@@ -78,7 +108,7 @@
     },
     {
       "id": "afx-dash",
-      "description": "AFX Dash \u2014 low-ceremony structured work between ad-hoc chat and a full Sprint. Use for surgical coding, known-scope bug fixes, focused refactors, small UI/API adjustments, bounded config/dependency work, test improvements, and local performance fixes. Triggers on \"keep it simple\", \"give this a little structure before coding\", \"create purpose and tasks then implement\", \"something above a plan but not a full spec\", or \"make an AFX dash for this\".",
+      "description": "AFX Dash — low-ceremony structured work between ad-hoc chat and a full Sprint. Use for surgical coding, known-scope bug fixes, focused refactors, small UI/API adjustments, bounded config/dependency work, test improvements, and local performance fixes. Triggers on \"keep it simple\", \"give this a little structure before coding\", \"create purpose and tasks then implement\", \"something above a plan but not a full spec\", or \"make an AFX dash for this\".",
       "subcommands": [
         "new",
         "refine",
@@ -101,7 +131,7 @@
     },
     {
       "id": "afx-design",
-      "description": "Design authoring \u2014 generate, validate, review, and approve technical design documents (design.md)",
+      "description": "Design authoring — generate, validate, review, and approve technical design documents (design.md)",
       "subcommands": [
         "author",
         "refine",
@@ -123,7 +153,7 @@
     },
     {
       "id": "afx-dev",
-      "description": "Advanced diagnostics \u2014 debug issues, refactor code, review against specs, run tests, and optimize performance",
+      "description": "Advanced diagnostics — debug issues, refactor code, review against specs, run tests, and optimize performance",
       "subcommands": [
         "debug",
         "refactor",
@@ -147,7 +177,7 @@
     },
     {
       "id": "afx-discover",
-      "description": "Project discovery \u2014 find infrastructure scripts, automation tools, deployment workflows, and development capabilities in your codebase",
+      "description": "Project discovery — find infrastructure scripts, automation tools, deployment workflows, and development capabilities in your codebase",
       "subcommands": [
         "infra",
         "scripts",
@@ -168,7 +198,7 @@
     },
     {
       "id": "afx-hello",
-      "description": "Verify AFX installation and environment \u2014 detect AI provider, confirm skill availability, and show project health snapshot",
+      "description": "Verify AFX installation and environment — detect the AI provider, confirm skill availability, and show a project health snapshot. Use for onboarding, troubleshooting, or a quick multi-provider vibe check. Triggers on \"is AFX working?\", \"hello AFX\", \"vibe check\", or \"verify AFX install\".",
       "subcommands": [],
       "argumentHint": "",
       "mutationClass": "read",
@@ -183,7 +213,7 @@
     },
     {
       "id": "afx-help",
-      "description": "AFX command reference \u2014 lists all available commands, role-based workflow guides, and quick-start cheatsheet",
+      "description": "AFX command reference — lists all available commands, role-based workflow guides, and quick-start cheatsheet",
       "subcommands": [],
       "argumentHint": "",
       "mutationClass": "read",
@@ -198,7 +228,7 @@
     },
     {
       "id": "afx-next",
-      "description": "Context-aware guidance \u2014 analyzes git state, active tasks, and session history to recommend the best next action",
+      "description": "Context-aware guidance — analyzes git state, active tasks, and session history to recommend the best next action",
       "subcommands": [],
       "argumentHint": "",
       "mutationClass": "read",
@@ -213,7 +243,7 @@
     },
     {
       "id": "afx-release",
-      "description": "Release workflow \u2014 version bump, changelog, tag, and GitHub release",
+      "description": "Release workflow — version bump, changelog, tag, and GitHub release",
       "subcommands": [
         "patch",
         "minor",
@@ -233,7 +263,7 @@
     },
     {
       "id": "afx-report",
-      "description": "Traceability reporting \u2014 orphaned code detection, spec-to-code coverage mapping, and stale spec detection",
+      "description": "Traceability reporting — orphaned code detection, spec-to-code coverage mapping, and stale spec detection",
       "subcommands": [
         "orphans",
         "coverage",
@@ -253,7 +283,7 @@
     },
     {
       "id": "afx-research",
-      "description": "Research workflow \u2014 discovery, comparison, summarization, and promotion of research artifacts to ADR/spec",
+      "description": "Research workflow — discovery, comparison, summarization, and promotion of research artifacts to ADR/spec",
       "subcommands": [
         "explore",
         "compare",
@@ -276,11 +306,12 @@
       "id": "afx-scaffold",
       "description": "Scaffold spec directories, research docs, and ADRs from canonical templates",
       "subcommands": [
+        "init",
         "spec",
         "research",
         "adr"
       ],
-      "argumentHint": "spec | research | adr",
+      "argumentHint": "init | spec | research | adr",
       "mutationClass": "docs-write",
       "contextProfile": "metadata",
       "owner": "@rix",
@@ -295,7 +326,7 @@
     },
     {
       "id": "afx-session",
-      "description": "Session discussion capture \u2014 smart notes, session logging, context recaps, and ADR promotion",
+      "description": "Session discussion capture — smart notes, session logging, context recaps, and ADR promotion",
       "subcommands": [
         "note",
         "log",
@@ -317,7 +348,7 @@
     },
     {
       "id": "afx-spec",
-      "description": "Spec management \u2014 validate structure, review quality, manage approval lifecycle for spec.md",
+      "description": "Spec management — validate structure, review quality, manage approval lifecycle for spec.md",
       "subcommands": [
         "create",
         "refine",
@@ -340,7 +371,7 @@
     },
     {
       "id": "afx-sprint",
-      "description": "Single-document SDD for fast, surgical feature work \u2014 carries spec + design + tasks in one file, graduates to 4-file when scope grows",
+      "description": "Single-document SDD for fast, surgical feature work — carries spec + design + tasks in one file, graduates to 4-file when scope grows",
       "subcommands": [
         "new",
         "refine",
@@ -368,7 +399,7 @@
     },
     {
       "id": "afx-task",
-      "description": "Implementation lifecycle \u2014 plan tasks, pick work, implement code, verify, complete, and sync with GitHub",
+      "description": "Implementation lifecycle — plan tasks, pick work, implement code, verify, complete, and sync with GitHub",
       "subcommands": [
         "plan",
         "refine",

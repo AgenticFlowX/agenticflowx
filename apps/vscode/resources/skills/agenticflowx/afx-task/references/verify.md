@@ -2,22 +2,18 @@
 
 **Purpose:** Verify task implementation against spec requirements (static verification).
 
-Unlike `/afx-check path` which verifies runtime execution paths, this verifies if a specific task matches its spec.
+Compare the selected task with its governing criteria. A static match alone cannot establish that a control works, data persisted or a human approved.
 
 **Implementation:**
 
-1. **Resolve the task artifact** — standard `tasks.md` or a `type: DASH` file; find the selected `### N.N` task definition
+1. **Resolve the task artifact** — find the selected group in standard tasks or Dash (`### N.N`) or Sprint (`#### N.N`). Keep its existing schema.
 2. **Check files exist** — verify files mentioned in task exist
-3. **Scan for `@see` backlinks** — check source code for `@see` references to this task
+3. Check applicable inline backlinks or the external Blueprint trace store.
 4. **Scan for incomplete markers** — grep for `TODO`, `FIXME` related to this task
 5. **Check Work Sessions table** in the resolved artifact — verify a session log entry exists.
-6. **Append a `Verified` row** using the canonical schema; verification changes no source files, so use `-` for Files Modified:
-
-   ```markdown
-   | YYYY-MM-DD | {id} | Verified | - | [x] | [] |
-   ```
-
-7. **Output verification result**:
+6. **Decide the verdict first.** Map each criterion to evidence. Report the static result separately from Gate 1, automated checks, required interaction and independent review. Identify the revision, target and outcome of each available run. Reuse evidence only for unchanged relevant inputs. Flag missing, blocked, failed or stale gates and leave closure pending.
+7. **Record only an eligible pass.** Append one `Verified` Work Sessions row only for [OK] with all required Agent checks passed and authorised writes. Use `-` for Files Modified, Agent `[x]` and Human pending. Skip duplicate evidence for the same revision. Read-only requests, [PARTIAL], [MISSING] and pending checks leave every file unchanged, including timestamps. Never set Human or close a task during verification.
+8. **Output verification result**:
 
 ```markdown
 ## Task 7.1 Verify
@@ -39,14 +35,14 @@ Unlike `/afx-check path` which verifies runtime execution paths, this verifies i
 
 ### Verdict
 
-[OK] **Task 7.1 is fully implemented**
+[OK] Static match for 7.1. Runtime check pending. No verification row added.
 ```
 
 **Verification Status Definitions:**
 
 | Status            | Meaning                     | Criteria                                 |
 | ----------------- | --------------------------- | ---------------------------------------- |
-| [OK] Implemented  | Task fully complete         | Files exist, backlinks present, no TODOs |
+| [OK] Implemented  | Static match                | Criteria mapped to implementation evidence |
 | [PARTIAL] Partial | Task started but incomplete | Some files exist, or TODOs remain        |
 | [MISSING] Missing | Task not started            | No files, no session log, no backlinks   |
 
@@ -60,7 +56,7 @@ For a Dash, verify against Purpose + task criteria + file scope. Do not require 
 
 **Implementation:**
 
-1. For each task group with at least one unchecked completion criterion in tasks.md:
+1. For each task group in the selected artifact, including checked groups:
    - Run existing `verify <task-id>` logic
 2. Aggregate results
 3. Output: list of [OK] / [PARTIAL] / [MISSING] across all tasks

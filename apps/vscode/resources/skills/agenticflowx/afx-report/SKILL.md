@@ -13,6 +13,10 @@ metadata:
 
 Traceability metrics and project health reporting for AgenticFlowX.
 
+## Blueprint context
+
+When `AFX_BLUEPRINT_CONTEXT_JSON` is supplied, first load `../afx-help/references/blueprint-context.md`. Resolve artifacts, verification and navigation against its explicit artifact/code roots. An unavailable or mismatched Blueprint blocks affected operations; do not scaffold into the code checkout as fallback. Without that context, retain the ordinary in-repository workflow.
+
 ## Configuration
 
 **Read config** using two-tier resolution: `.afx/.afx.yaml` (managed defaults) + `.afx.yaml` (user overrides).

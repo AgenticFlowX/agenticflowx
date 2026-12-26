@@ -7,7 +7,7 @@
 | Action | Precondition                       | Check                      |
 | ------ | ---------------------------------- | -------------------------- |
 | `plan` | `design.md` status == `Approved`   | Read design.md frontmatter |
-| `code` | Standard `tasks.md` or `type: DASH` exists with task `{id}` | Read the resolved task artifact |
+| `code` | Standard `tasks.md`, `type: DASH`, or approved `type: SPRINT` exists with task `{id}` | Read the resolved task artifact and any Blueprint context |
 
 Before planning, the agent **MUST**:
 
@@ -33,7 +33,7 @@ Approve the design first:
 After completing any action that modifies a resolved task artifact (`tasks.md` or a Dash) or source code, you MUST:
 
 1. **Verify Implementation vs. Governing Context**: For standard SDD, perform a mental reset against relevant `spec.md`/`design.md` sections. For Dash, re-read Purpose, the selected task, and escalation boundaries; do not require missing full-SDD artifacts.
-2. **Update `updated_at`**: Set the current ISO 8601 timestamp in the resolved task artifact's frontmatter.
+2. **Update `updated_at`** only for authorised changes. Skip this entire write checklist for read-only requests, failed verification and duplicate evidence.
 3. **Verify backlinks**: Standard `tasks.md` keeps `spec: spec.md` and `design: design.md`. A Dash instead keeps source links on its own `[N.N]` IDs.
 4. **Contextual Tagging**: If changes introduce new domains or concepts, append to `tags` array.
 5. **Version Management**: If a change alters task scope (adding/removing phases), bump `version`. (`tasks.md` carries no `Living` lifecycle status; progress is derived — see Sign Off.)
@@ -45,7 +45,7 @@ After completing any action that modifies a resolved task artifact (`tasks.md` o
    - Consistency: Compare with 3 existing files in the project to ensure stylistic alignment.
 9. **Work Sessions Table** (CRITICAL — agents frequently get this wrong):
    - The `## Work Sessions` section MUST be the **last section** in the resolved task artifact. In `tasks.md`, it follows all Phase sections and the Cross-Reference Index; in a Dash, it follows Tasks. If it has drifted, move it back to the bottom before appending.
-   - After `pick`, `code`, `verify`, and `complete`, **append a new row** to the table. Do NOT replace existing rows.
+   - Append a new row after successful `pick` or `code`. For `verify` and `complete`, apply the evidence and write conditions in their respective references first. Preserve existing rows.
    - Use this exact column structure — no variations:
 
      ```markdown
@@ -62,7 +62,7 @@ After completing any action that modifies a resolved task artifact (`tasks.md` o
    - **Files Modified**: Comma-separated list, or `-` if no files changed
    - **Agent/Human**: `[x]` for who performed, `[]` for pending human review
 
-10. **`@see` Annotations (code subcommand only)**: Add `@see` links at the **class and function level** via JSDoc on exported classes, interfaces, and functions. Line-level annotations ONLY when a specific line implements a non-obvious requirement. **CRITICAL ANTI-PATTERN**: Do NOT dump blanket `@see` links at the top of the file. Do NOT annotate every line.
+10. **Traceability (code subcommand only)**: In normal in-repository mode, add `@see` links at the **class and function level** via JSDoc on exported classes, interfaces, and functions. In Blueprint external mode, record equivalent source-to-artifact links in the Blueprint trace store and make no trace-only source edit. Line-level inline annotations are only for a non-obvious requirement. **CRITICAL ANTI-PATTERN**: Do NOT dump blanket `@see` links at the top of the file. Do NOT annotate every line.
     - **Full path required**: Always use `docs/specs/{feature}/design.md`, never shorthand like `design.md` or `spec.md`
     - **Node IDs only**: After the file path, only use bracket-wrapped IDs: `[DES-UI]`, `[FR-12]`, `[NFR-1]`. Never append subsection numbers (e.g., `3.5.0.1`) — the code lens parser cannot parse them
     - **Format**: `@see docs/specs/{feature}/design.md [DES-UI]` — path + space + Node ID(s). Multiple Node IDs space-separated: `[FR-1] [FR-2]`

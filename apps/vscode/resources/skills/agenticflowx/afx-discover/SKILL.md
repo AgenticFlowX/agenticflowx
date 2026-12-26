@@ -15,6 +15,10 @@ Discover what exists in your project: infrastructure scripts, automation tools, 
 
 This router dispatches to a subcommand. Read the matching `references/<subcommand>.md` for that subcommand's search strategy, keywords, and output templates before producing results.
 
+## Blueprint context
+
+When `AFX_BLUEPRINT_CONTEXT_JSON` is supplied, first load `../afx-help/references/blueprint-context.md`. Resolve code/artifact roots explicitly and retain the declared external trace policy. Missing or conflicting context blocks affected writes; never scaffold into the source checkout as fallback. Without that context, retain the ordinary in-repository workflow.
+
 ## Configuration
 
 **Read config** using two-tier resolution: `.afx/.afx.yaml` (managed defaults) + `.afx.yaml` (user overrides).

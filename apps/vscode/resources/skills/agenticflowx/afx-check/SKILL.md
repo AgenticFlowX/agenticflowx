@@ -13,6 +13,10 @@ metadata:
 
 Quality verification and compliance checking for AgenticFlowX. `/afx-check` is a read-only verification and compliance gate: it verifies implementation paths, traceability, links, schemas, dependencies, and coverage. It does not refine living docs or fix code.
 
+## Blueprint context
+
+When `AFX_BLUEPRINT_CONTEXT_JSON` is supplied, first load `../afx-help/references/blueprint-context.md`. Resolve artifacts, verification and navigation against its explicit artifact/code roots. An unavailable or mismatched Blueprint blocks affected operations; do not scaffold into the code checkout as fallback. Without that context, retain the ordinary in-repository workflow.
+
 ## Configuration
 
 **Read config** using two-tier resolution: `.afx/.afx.yaml` (managed defaults) + `.afx.yaml` (user overrides).
@@ -76,13 +80,11 @@ Read the matching reference only when running that subcommand.
 
 Since this is a read-only quality gate, no files are modified. After executing any check, you MUST:
 
-1. Clearly state the **Pass/Fail** result of the verification.
+1. Lead with Pass or Fail and the supporting evidence. Label blocked or unrun checks explicitly. A missing result cannot pass.
 2. If failures are found, provide exactly the file names and line numbers of the failure sites.
-3. Suggest the remediation command to fix the issue.
+3. Give one relevant next action when useful.
 
-### Next Command Suggestion (MANDATORY)
-
-**CRITICAL**: After EVERY `/afx-check` action, suggest the most appropriate next command based on context:
+### Next command examples
 
 | Context                        | Suggested Next Command                           |
 | ------------------------------ | ------------------------------------------------ |
@@ -95,18 +97,7 @@ Since this is a read-only quality gate, no files are modified. After executing a
 | After `all` (READY FOR REVIEW) | `/afx-task pick <spec>` or create PR             |
 | After `all` (issues found)     | `/afx-task code` to address issues               |
 
-**Suggestion Format** (top 3 context-driven, bottom 2 static):
-
-```
-Next (ranked):
-
-1. /afx-task code # Context-driven: Fix gaps if verification failed
-2. /afx-task pick docs/specs/{feature} # Context-driven: Move to next task (if verified)
-3. /afx-task verify <task-id> # Context-driven: Confirm task matches spec
-   ──
-4. /afx-session note "<note>" # Note issues before switching
-5. /afx-next # Re-orient after check
-```
+Keep the result concise. Omit generic command lists and avoid repeating the same recommendation.
 
 ### Surfacing Notable Findings
 

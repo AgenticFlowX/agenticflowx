@@ -26,6 +26,10 @@ Capture important discussions with AI agents across multiple windows and topics.
 
 > **Display Rule:** Don't dump full discussion lists, search results, or status filters into chat unless the user explicitly asks. The user can browse `journal.md` directly, or use a UI host such as the AgenticFlowX VS Code extension (Journal Tab) if installed. These subcommands focus on operations that require agent reasoning or file mutation, not raw display.
 
+## Blueprint context
+
+When `AFX_BLUEPRINT_CONTEXT_JSON` is supplied, first load `../afx-help/references/blueprint-context.md`. Resolve artifacts, verification and navigation against its explicit artifact/code roots. An unavailable or mismatched Blueprint blocks affected operations; do not scaffold into the code checkout as fallback. Without that context, retain the ordinary in-repository workflow.
+
 ## Configuration
 
 **Read config** using two-tier resolution: `.afx/.afx.yaml` (managed defaults) + `.afx.yaml` (user overrides). If neither file exists, use defaults.

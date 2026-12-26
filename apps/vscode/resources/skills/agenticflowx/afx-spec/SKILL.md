@@ -10,6 +10,10 @@ metadata:
 
 # /afx-spec
 
+## Blueprint context
+
+When `AFX_BLUEPRINT_CONTEXT_JSON` is supplied, first load `../afx-help/references/blueprint-context.md`. Resolve artifacts, verification and navigation against its explicit artifact/code roots. An unavailable or mismatched Blueprint blocks affected operations; do not scaffold into the code checkout as fallback. Without that context, retain the ordinary in-repository workflow.
+
 ## Trigger & Purpose
 
 Specification management, review, authoring, and approval for spec-centric workflows. Provides a spec-centric interface for managing specifications throughout their lifecycle. Focuses on operations that require agent reasoning — validation, gap analysis, quality review, content authoring, and approval workflows.

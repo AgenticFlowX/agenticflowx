@@ -1,6 +1,6 @@
 # /afx-check path
 
-Trace complete execution from UI to database and identify gaps. This is **Gate 1 (BLOCKING)** in AgenticFlowX quality gates.
+Trace the implementation from its entry point to its observable effect (for example UI → database). This is **Gate 1 (BLOCKING)**. A structural trace can identify missing wiring. Only execution evidence can establish runtime behaviour. Record any untested boundary.
 
 ### Usage
 

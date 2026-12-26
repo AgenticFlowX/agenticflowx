@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { URL, fileURLToPath } from "node:url";
 
 const sourceIndex = process.argv.indexOf("--source");
 if (sourceIndex < 0 || !process.argv[sourceIndex + 1])
@@ -15,7 +15,14 @@ const directory = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   "../resources/host-workflows/afx-blueprint",
 );
-const manifest = `${JSON.stringify({ source: "AgenticFlowX/afx/skills/agenticflowx/afx-blueprint/SKILL.md", sha256: createHash("sha256").update(source).digest("hex"), publication: "workspace-draft", capability: "extension-host-command" }, null, 2)}\n`;
+const { afxSkillsPin } = JSON.parse(
+  await readFile(new URL("../package.json", import.meta.url), "utf8"),
+);
+const bundled = await readFile(
+  new URL("../resources/skills/agenticflowx/afx-blueprint/SKILL.md", import.meta.url),
+);
+const publication = source.equals(bundled) ? afxSkillsPin : "workspace-draft";
+const manifest = `${JSON.stringify({ source: "AgenticFlowX/afx/skills/agenticflowx/afx-blueprint/SKILL.md", sha256: createHash("sha256").update(source).digest("hex"), publication, capability: "extension-host-command" }, null, 2)}\n`;
 if (process.argv.includes("--check")) {
   if (
     !(await readFile(path.join(directory, "SKILL.md"))).equals(source) ||

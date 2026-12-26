@@ -12,6 +12,10 @@ metadata:
 
 Technical design authoring, validation, review, and approval for `design.md` artifacts.
 
+## Blueprint context
+
+When `AFX_BLUEPRINT_CONTEXT_JSON` is supplied, first load `../afx-help/references/blueprint-context.md`. Resolve artifacts, verification and navigation against its explicit artifact/code roots. An unavailable or mismatched Blueprint blocks affected operations; do not scaffold into the code checkout as fallback. Without that context, retain the ordinary in-repository workflow.
+
 ## Configuration
 
 **Read config** using two-tier resolution: `.afx/.afx.yaml` (managed defaults) + `.afx.yaml` (user overrides).
@@ -487,12 +491,7 @@ Next: /afx-task plan user-authentication
 
 ## Related Commands
 
-### From Other Commands → `/afx-design`
-
 - `/afx-spec approve` → Suggest `/afx-design refine <name>`
 - `/afx-check links` → Suggest `/afx-design validate <name>` for design link check
-
-### From `/afx-design` → Other Commands
-
 - `/afx-design approve` → Suggest `/afx-task refine <name>`
 - `/afx-design review` (issues found) → Suggest `/afx-design validate <name>` after fixes

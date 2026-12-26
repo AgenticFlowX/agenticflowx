@@ -10,6 +10,10 @@ metadata:
 
 # /afx-sprint
 
+## Blueprint context
+
+When `AFX_BLUEPRINT_CONTEXT_JSON` is supplied, first load `../afx-help/references/blueprint-context.md`. Resolve artifacts, verification and navigation against its explicit artifact/code roots. An unavailable or mismatched Blueprint blocks affected operations; do not scaffold into the code checkout as fallback. Without that context, retain the ordinary in-repository workflow.
+
 ## Trigger & Purpose
 
 Single-document spec-driven development for fast, surgical feature work. One file. Three sections. Full AFX traceability.

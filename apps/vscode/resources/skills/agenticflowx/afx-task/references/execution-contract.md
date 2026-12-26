@@ -8,6 +8,7 @@
 - Run build, test, and lint commands (via `code` subcommand)
 - Run shell commands for GitHub sync (`gh` CLI, via `sync` subcommand)
 - Append to `docs/specs/**/journal.md` (captures only, via Proactive Capture Protocol)
+- With a validated Blueprint context, create/update governed artifacts below the declared external artifact root and run project commands from the declared code root
 
 ## Forbidden
 
@@ -17,6 +18,7 @@
 - Delete source code files (refactoring may remove code within files, but deleting entire files requires user confirmation)
 - Run deploy/migration commands without explicit user confirmation
 - Modify `.afx.yaml` or `.afx/` configuration
+- In Blueprint external mode, inject AFX documents, trace-only annotations, agent instructions, settings, or ignore rules into the code checkout
 - **Destructive File Rewrites**: Never replace the entire contents of an existing `tasks.md`, `journal.md`, or source code file using a full-file rewrite. Always use targeted line-level replacements or append actions to preserve manually written human content.
 
 If out-of-scope work is requested, return:

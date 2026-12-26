@@ -5,7 +5,7 @@
 When trailing arguments are passed (either via CLI or IDE context):
 
 - Treat them as explicit user constraints or focus areas (e.g., `/afx-task code 1.2 oauth` → implement task 1.2 with a focus on OAuth).
-- **Multiple Tasks:** If multiple Task IDs are detected (e.g., `1.3 and 1.5`), perform the action and update the `Work Sessions` table for **all** matching tasks simultaneously.
+- **Multiple Tasks:** Evaluate each requested task independently. Apply the action's write conditions separately to each result.
 - If an explicit feature name is detected alongside a Task ID, use it to override the Context Resolution chain above.
 
 ## Persistence Checkpoint (MANDATORY)
@@ -17,9 +17,9 @@ Do not auto-write `tasks.md` during `plan`. Before persisting:
 3. `journal.md` append-only entries may be written without checkpoint
 4. Source code changes during `code` do NOT require a checkpoint (normal development flow)
 
-## Next Command Suggestion (MANDATORY)
+## Next command examples
 
-After EVERY `/afx-task` action, suggest the next command:
+Offer one useful next action. Suggest completion only once every required Agent gate passes.
 
 | Context                     | Suggested Next Command                          |
 | --------------------------- | ----------------------------------------------- |
@@ -51,7 +51,7 @@ When the agent detects a lifecycle gate is actionable after completing work, use
 | After `plan` generates tasks                                                    | "Tasks planned. Pick the first task?"                                               | "Pick first task" / "Review tasks" / "Not now"          |
 | After `pick` checks out a task                                                  | "Task checked out. Start implementing?"                                             | "Code task" / "View brief" / "Not now"                  |
 | After `code` completes                                                          | "Implementation done. Verify against spec?"                                         | "Verify implementation" / "Continue coding" / "Not now" |
-| After `verify` returns [OK]                                                     | "Task verified successfully. Mark as complete?"                                     | "Complete task" / "Pick next task" / "Not now"          |
+| After `verify` returns [OK] and all required Agent checks pass | "Record Agent completion?" | "Complete task" / "View evidence" / "Not now" |
 | After `verify` returns [PARTIAL]                                                | "Task partially implemented. Continue coding?"                                      | "Continue coding" / "View gaps" / "Not now"             |
 | After `verify` returns [MISSING]                                                | "Task not yet implemented. Start coding?"                                           | "Code task" / "Pick different task" / "Not now"         |
 | After `complete` with more tasks remaining in current phase                     | "Task completed. Pick the next task in this phase?"                                 | "Pick next task" / "Review progress" / "Not now"        |
@@ -71,5 +71,5 @@ When the agent detects a lifecycle gate is actionable after completing work, use
 - Include "Not now" as the last option — never force the user
 - If user selects an action, execute it immediately (run the verify/complete/pick flow)
 - If user selects "Not now", continue normally — do not re-ask in the same conversation
-- Keep existing text-only "Next Command Suggestion" for non-lifecycle contexts
+- Use plain text outside lifecycle gates.
 - These buttons complement, not replace, the text suggestions

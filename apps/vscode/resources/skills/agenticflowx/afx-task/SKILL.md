@@ -53,10 +53,10 @@ For targeted task-artifact reads, follow `../afx-help/references/query-helper.md
 
 ## Non-Negotiable Invariants
 
-- **Gate 1 (`/afx-check path`) is blocking** — a task cannot be closed without path verification tracing execution UI → DB. Static task-vs-spec verification (`verify`) is distinct from runtime path verification — see `references/verify.md`.
+- **Gate 1 (`/afx-check path`) is blocking** — trace the applicable entry point to its effect before closure. Keep static spec verification, structural tracing, automated tests, observed interaction and Human sign-off distinct. See `references/verify.md`.
 - **Two-stage verification** — every task needs Agent `[x]` AND Human `[x]` in the Work Sessions table before it is truly done.
 - **Derived task progress, no stored status** — `tasks.md` carries NO stored lifecycle status; progress is **derived** Planned → In Progress → Complete from task groups + Work Sessions. Sign Off records Human verification evidence only and never promotes a `Living`/any status — see `references/signoff.md`.
-- **Lifecycle gates** — `plan` requires `design.md` status == `Approved`; `code` requires either standard `tasks.md` or a `type: DASH` artifact containing the task. Dash execution has no spec/design approval prerequisite, but all Hard Anchor and escalation rules still apply. Preconditions + Post-Action Checklist: `references/lifecycle.md`.
+- **Lifecycle gates** — `plan` requires `design.md` status == `Approved`; `code` requires standard `tasks.md`, a `type: DASH`, or an approved `type: SPRINT` artifact containing the task. Dash execution has no spec/design approval prerequisite; Sprint execution requires all three section approvals. All Hard Anchor and escalation rules still apply. Preconditions + Post-Action Checklist: `references/lifecycle.md`.
 - **Timestamps** use ISO-8601 millisecond precision — `../afx-help/references/timestamp-rule.md`. Frontmatter schema, canonical field order, and immutable fields: `references/frontmatter.md`.
 
 ## Subcommand Routing
@@ -89,13 +89,14 @@ Command syntax variants (`code all`, `verify <spec>#<task-id>`, `verify all`) ar
 | Template Format Rules (CRITICAL) / WBS grammar | Generating or validating `tasks.md` structure | `references/task-format.md` |
 | Proactive journal capture triggers | High-impact context change during any action | `references/journal-capture.md` |
 | Sign Off mechanics (human finalization) | Closing the Work Sessions loop on `tasks.md` | `references/signoff.md` |
+| Blueprint external-artifact policy | Host supplies `AFX_BLUEPRINT_CONTEXT_JSON` or a saved Blueprint | `references/blueprint-policy.md` |
 | Error messages | On any error condition | `references/errors.md` |
 
 ## Result & Next-Action Contract
 
 After EVERY `/afx-task` action you MUST:
 
-1. **Suggest the next command** — the context→next-command table is in `references/agent-instructions.md`.
+1. Lead with the outcome, evidence and remaining blockers. Suggest one relevant next command only when useful (see `references/agent-instructions.md`).
 2. **Present interactive lifecycle options** when a gate is actually actionable (preconditions met) — trigger conditions, questions, and options in `references/agent-instructions.md`. Always include "Not now"; never force the user.
 3. **Honor the Persistence Checkpoint** — never auto-write `tasks.md` during `plan`; present proposed content and wait for confirmation (`references/agent-instructions.md`).
 

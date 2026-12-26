@@ -2,6 +2,22 @@
 
 <!-- markdownlint-disable MD024 -->
 
+## [2.8.0] - 2026-12-26
+
+### Added
+
+- Bundle the 19 core skills from [AFX v2.8.0](https://github.com/AgenticFlowX/afx/releases/tag/v2.8.0), including Blueprint. Use Settings → Skills to check which copy is active.
+- Add a [workspace example](https://github.com/AgenticFlowX/agenticflowx/tree/v2.8.0/examples/agent-led-acceptance) for trying Agent-Led Acceptance with the optional QA pack.
+
+### Fixed
+
+- Keep progress derived when signing off tasks without a status field. Completed legacy Draft documents still advance to Living.
+- Show the resulting document status in the sign-off receipt.
+
+### Changed
+
+- Update dependencies and the VSIX packaging tools to address security advisories.
+
 ## [2.6.0] - 2026-11-30
 
 ### Added

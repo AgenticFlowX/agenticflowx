@@ -36,6 +36,7 @@ suite("AFX Extension — activation", () => {
 
     const skillsRoot = path.join(ext.extensionPath, "resources", "skills", "agenticflowx");
     const requiredFiles = [
+      "afx-blueprint/SKILL.md",
       "afx-dash/SKILL.md",
       "afx-dash/assets/dash-template.md",
       "afx-dash/references/code.md",
@@ -67,7 +68,7 @@ suite("AFX Extension — activation", () => {
     };
     assert.deepStrictEqual(
       { pass: validation.pass, skills: validation.skills, errors: validation.errors },
-      { pass: true, skills: 18, errors: 0 },
+      { pass: true, skills: 19, errors: 0 },
     );
 
     const workspaceRoot = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;

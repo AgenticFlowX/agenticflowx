@@ -10,6 +10,10 @@ metadata:
 
 # 🤝 Session Context protocol for seamless context transfer between AI sessions.
 
+## Blueprint context
+
+When `AFX_BLUEPRINT_CONTEXT_JSON` is supplied, first load `../afx-help/references/blueprint-context.md`. Resolve code/artifact roots explicitly and retain the declared external trace policy. Missing or conflicting context blocks affected writes; never scaffold into the source checkout as fallback. Without that context, retain the ordinary in-repository workflow.
+
 ## Configuration
 
 **Read config** using two-tier resolution: `.afx/.afx.yaml` (managed defaults) + `.afx.yaml` (user overrides).
