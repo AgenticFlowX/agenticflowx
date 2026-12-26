@@ -12,6 +12,7 @@ import type { AgentToChat, MessageOf } from "@afx/shared";
 import type { Transport } from "@afx/transport";
 
 import { initTransport } from "../../lib/bridge";
+import { toast } from "../toast";
 import {
   collectPromptHistory,
   createChatUid,
@@ -1037,6 +1038,34 @@ After.`,
       expect.objectContaining({ type: "chat/setThinkingLevel", level: "high" }),
     );
   });
+
+  it.each([
+    ["Living", 1, "1 row signed off · Status is Living"],
+    ["", 2, "2 rows signed off"],
+  ] as const)(
+    "reports the resulting status %s without inferring a promotion",
+    (newStatus, rowsTicked, title) => {
+      const transport = createControllableTransport();
+      initTransport(transport);
+      const success = vi.spyOn(toast, "success").mockReturnValue("receipt");
+      try {
+        renderHook(() => useChatController());
+        act(() =>
+          transport.emit({
+            type: "agent/signOffComplete",
+            requestId: "sign-off",
+            uri: "file:///tasks.md",
+            ok: true,
+            newStatus,
+            rowsTicked,
+          }),
+        );
+        expect(success).toHaveBeenCalledWith(title, expect.any(String));
+      } finally {
+        success.mockRestore();
+      }
+    },
+  );
 
   it("abort and dispatchHostAction send their bridge messages", () => {
     const transport = createStatefulTransport();

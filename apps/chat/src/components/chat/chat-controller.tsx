@@ -1103,10 +1103,9 @@ export function useChatController({
             return;
           }
           const rows = msg.rowsTicked ?? 0;
-          const promoted = msg.newStatus === "Living";
-          const title = promoted
-            ? `Promoted to Living · ${rows} row${rows === 1 ? "" : "s"} signed off`
-            : `${rows} row${rows === 1 ? "" : "s"} signed off`;
+          // The host returns the final status, including files that were already Living.
+          const status = msg.newStatus === "Living" ? " · Status is Living" : "";
+          const title = `${rows} row${rows === 1 ? "" : "s"} signed off${status}`;
           toast.success(title, "⌘Z reverts the edit.");
         }),
 
