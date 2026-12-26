@@ -119,7 +119,10 @@ test("history: transcript footer and tool rows stay single-line at narrow width"
 
     // The persisted call/result pair is one row and the bash entry is another;
     // neither the timeline nor the page may introduce horizontal scrolling.
-    const toolRows = transcript.locator('[data-timeline-event="tool"]');
+    const toolRows = transcript.locator(
+      '[data-timeline-event="tool"], [data-timeline-event="tool-run"]',
+    );
+    await expect(transcript.getByRole("button", { name: "Ran command pnpm verify" })).toBeVisible();
     await expect(toolRows).toHaveCount(2);
     await expect(transcript.getByText("edit", { exact: true })).toHaveCount(1);
     for (const row of await toolRows.all()) {

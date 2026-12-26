@@ -41,7 +41,8 @@ async function assertSddGuide(page: Page) {
 
 async function assertGuideLayout(page: Page, width: number) {
   const guide = page.getByTestId("sdd-workflow-guide-card");
-  const toolCard = page.locator('[data-timeline-event="tool"] .afx-surface-card').last();
+  const toolCard = page.getByRole("button", { name: "2 tool calls 2 edits" });
+  await expect(toolCard).toBeVisible();
   const [box, toolBox] = await Promise.all([guide.boundingBox(), toolCard.boundingBox()]);
   expect(box).not.toBeNull();
   expect(toolBox).not.toBeNull();
@@ -101,11 +102,9 @@ for (const viewport of [
   });
 }
 
-// E2E-20: one assistant turn writes two lifecycle documents. The browser-level
-// contract is one consolidated timeline guide and one host Preview request for
-// the newest successful SDD document, even though both write_file calls update
-// the transcript independently.
-test("multiple generated SDD docs produce one guide and one automatic Preview open", async ({
+// E2E-20: automatic file opening is off by default. One explicit Preview
+// request should target the newest document in the consolidated guide.
+test("multiple generated SDD docs produce one guide and preview only on request", async ({
   page,
 }) => {
   await fireSddGuideScenario(page);
@@ -124,6 +123,10 @@ test("multiple generated SDD docs produce one guide and one automatic Preview op
   const previewEntries = page.getByRole("button", {
     name: "Toggle entry chat/openFile",
   });
+  await expect(previewEntries).toHaveCount(0);
+  await page.getByRole("button", { name: "Toggle Debug Panel" }).click({ force: true });
+  await guide.getByRole("button", { name: "Preview design.md in AFX" }).click();
+  await openDebugLog(page);
   await expect(previewEntries).toHaveCount(1);
   await previewEntries.first().click();
 

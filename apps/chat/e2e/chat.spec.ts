@@ -8,28 +8,11 @@
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 
-import { type Locator, expect, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+
+import { openMarkdownFile } from "./file-context";
 
 const SCREENSHOT_DIR = resolve(process.cwd(), "../vscode-e2e/artifacts/chat/screenshots");
-
-async function switchGeometry(toggle: Locator): Promise<{
-  trackX: number;
-  trackWidth: number;
-  thumbX: number;
-  thumbWidth: number;
-}> {
-  const track = toggle.locator('[data-slot="switch"]');
-  const thumb = toggle.locator('[data-slot="switch-thumb"]');
-  const [trackBox, thumbBox] = await Promise.all([track.boundingBox(), thumb.boundingBox()]);
-  expect(trackBox, "switch track box").not.toBeNull();
-  expect(thumbBox, "switch thumb box").not.toBeNull();
-  return {
-    trackX: trackBox!.x,
-    trackWidth: trackBox!.width,
-    thumbX: thumbBox!.x,
-    thumbWidth: thumbBox!.width,
-  };
-}
 
 test("chat root mounts", async ({ page }) => {
   await page.goto("/");
@@ -75,27 +58,27 @@ test("componentized chat shell exposes composer and top-bar actions", async ({ p
   await expect(page.getByRole("log")).toHaveCount(0);
 });
 
-test("active-file context switch moves the thumb when toggled", async ({ page }) => {
+test("active-file context chip reflects the editor and toggles on desktop and narrow screens", async ({
+  page,
+}) => {
   await page.goto("/");
+  await expect(page.getByRole("form", { name: "Compose message" })).toBeVisible();
+  await expect(page.getByTestId("composer-file-context")).toHaveCount(0);
 
-  const toggle = page.getByRole("switch", { name: "No active file" });
-  await expect(toggle).toHaveAttribute("aria-checked", "true");
+  const chip = await openMarkdownFile(page);
+  await expect(chip).toBeChecked();
+  await expect(chip).toHaveCSS("border-top-style", "solid");
+  await expect(chip.getByText("design.md")).toBeVisible();
+  await chip.click();
+  await expect(chip).not.toBeChecked();
+  await expect(chip).toHaveCSS("border-top-style", "dashed");
 
-  const checked = await switchGeometry(toggle);
-  expect(checked.thumbX).toBeGreaterThan(checked.trackX + checked.trackWidth / 2 - 1);
-
-  await toggle.click();
-  await expect(toggle).toHaveAttribute("aria-checked", "false");
-
-  await expect
-    .poll(async () => {
-      const unchecked = await switchGeometry(toggle);
-      return checked.thumbX - unchecked.thumbX;
-    })
-    .toBeGreaterThan(2);
-
-  const unchecked = await switchGeometry(toggle);
-  expect(unchecked.thumbX).toBeLessThan(unchecked.trackX + unchecked.trackWidth / 2);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(chip).toBeVisible();
+  await expect(chip.getByText("design.md")).toBeHidden();
+  await chip.click();
+  await expect(chip).toBeChecked();
+  await expect(chip).toHaveCSS("border-top-style", "solid");
 });
 
 test("restart during streaming recovers the composer for the next send", async ({ page }) => {

@@ -9,6 +9,8 @@ import { resolve } from "node:path";
 
 import { type Page, type TestInfo, expect, test } from "@playwright/test";
 
+import { openMarkdownFile } from "./file-context";
+
 const SCREENSHOT_DIR = resolve(process.cwd(), "../vscode-e2e/artifacts/chat/screenshots");
 
 async function selectMode(page: Page, label: "Code" | "Explore" | "Spec"): Promise<void> {
@@ -46,7 +48,7 @@ test("captures primary chat surfaces", async ({ page }, testInfo) => {
   await expect(page.getByRole("form", { name: "Compose message" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Workflow: Open" })).toBeVisible();
   await capture(page, testInfo, "chat-desktop");
-  const fileContextSwitch = page.getByRole("switch", { name: "No active file" });
+  const fileContextSwitch = await openMarkdownFile(page);
   await expect(fileContextSwitch).toHaveAttribute("aria-checked", "true");
   await capture(page, testInfo, "chat-file-context-on");
   await fileContextSwitch.click();
@@ -149,7 +151,7 @@ test("captures primary chat surfaces", async ({ page }, testInfo) => {
   );
   await expect(page.getByRole("textbox", { name: "Chat composer" })).toBeVisible();
   await capture(page, testInfo, "chat-mobile");
-  const mobileFileContextSwitch = page.getByRole("switch", { name: "No active file" });
+  const mobileFileContextSwitch = await openMarkdownFile(page);
   if ((await mobileFileContextSwitch.getAttribute("aria-checked")) !== "false") {
     await mobileFileContextSwitch.click();
   }

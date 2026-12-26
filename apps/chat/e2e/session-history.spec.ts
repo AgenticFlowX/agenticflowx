@@ -7,9 +7,20 @@
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 
-import { type Page, type TestInfo, expect, test } from "@playwright/test";
+import { type Locator, type Page, type TestInfo, expect, test } from "@playwright/test";
 
 const SCREENSHOT_DIR = resolve(process.cwd(), "../vscode-e2e/artifacts/chat/screenshots");
+
+async function checkRecordedTools(timeline: Locator) {
+  const edit = timeline.locator('[data-timeline-event="tool"]');
+  await expect(edit).toHaveCount(1);
+  await expect(edit.getByText("edit", { exact: true })).toBeVisible();
+  const command = timeline.getByRole("button", { name: "Ran command pnpm verify" });
+  await expect(command).toHaveAttribute("aria-expanded", "false");
+  await command.click();
+  await expect(command).toHaveAttribute("aria-expanded", "true");
+  await expect(timeline.getByText("Packages: 11 passed", { exact: true })).toBeVisible();
+}
 
 async function capture(page: Page, testInfo: TestInfo, name: string): Promise<void> {
   mkdirSync(SCREENSHOT_DIR, { recursive: true });
@@ -84,10 +95,7 @@ test("history: lists sessions, searches, opens a transcript, and reopens", async
     transcript.getByText("Make the model picker segment API vs subscription"),
   ).toBeVisible();
   await expect(transcript.getByText("Added a filter input above the groups.")).toBeVisible();
-  await expect(transcript.getByText("pnpm verify")).toBeVisible();
-  await expect(transcript.getByText("Packages: 11 passed", { exact: true })).toBeVisible();
-  await expect(transcript.locator('[data-timeline-event="tool"]')).toHaveCount(2);
-  await expect(transcript.getByText("edit", { exact: true })).toHaveCount(1);
+  await checkRecordedTools(transcript);
   await expect(transcript.locator('[data-timeline-marker="assistant"]')).toHaveCount(2);
   const transcriptViewport = await transcript.locator("xpath=..").boundingBox();
   const transcriptFooter = await transcript.locator(":scope > footer").boundingBox();
@@ -124,12 +132,7 @@ test("history: lists sessions, searches, opens a transcript, and reopens", async
   await expect(
     page.getByLabel("Conversation").getByText("Added a filter input above the groups."),
   ).toBeVisible();
-  await expect(
-    page.getByLabel("Conversation").getByText("Packages: 11 passed", { exact: true }),
-  ).toBeVisible();
-  await expect(page.getByLabel("Conversation").locator('[data-timeline-event="tool"]')).toHaveCount(
-    2,
-  );
+  await checkRecordedTools(page.getByLabel("Conversation"));
   await capture(page, testInfo, "history-after-reopen");
 
   expect(consoleErrors, consoleErrors.join("\n")).toEqual([]);
