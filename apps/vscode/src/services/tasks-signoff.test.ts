@@ -13,9 +13,7 @@ import {
 
 const NOW = "2026-05-09T06:30:00.000Z";
 
-// READY_TASKS uses status: Draft because the canonical tasks.md lifecycle is
-// Draft → Living. There is no Approved intermediate state for tasks.md — Sign
-// Off is precisely the step that promotes to Living.
+// Legacy Draft files still promote to Living on full sign-off.
 const READY_TASKS = `---
 afx: true
 type: TASKS
@@ -141,6 +139,7 @@ describe("summarizeTasksSignOff", () => {
       pendingAgentRows: 0,
       pendingHumanRows: 2,
       alreadyLiving: false,
+      legacyDraft: true,
     });
   });
 
@@ -157,6 +156,7 @@ describe("summarizeTasksSignOff", () => {
       pendingAgentRows: 0,
       pendingHumanRows: 2,
       alreadyLiving: false,
+      legacyDraft: true,
     });
   });
 
@@ -170,6 +170,7 @@ describe("summarizeTasksSignOff", () => {
       pendingAgentRows: 0,
       pendingHumanRows: 0,
       alreadyLiving: false,
+      legacyDraft: true,
     });
   });
 
@@ -199,6 +200,25 @@ describe("summarizeTasksSignOff", () => {
 });
 
 describe("buildTasksSignOffEdit", () => {
+  it("signs modern tasks without adding a lifecycle status", () => {
+    const result = build(READY_TASKS.replace("status: Draft\n", ""));
+
+    expect(result.summary.ready).toBe(true);
+    expect(result.summary.legacyDraft).toBe(false);
+    expect(result.signedOffRows).toBe(2);
+    expect(result.promotedStatus).toBe(false);
+    expect(result.output).not.toContain("status:");
+    expect(result.output).toContain(`updated_at: ${NOW}`);
+    expect(build(result.output).changed).toBe(false);
+  });
+
+  it("preserves unrelated and nested status fields", () => {
+    const fields = "status: Approved\nmetadata:\n  status: Draft";
+    const result = build(READY_TASKS.replace("status: Draft", fields));
+    expect(result.promotedStatus).toBe(false);
+    expect(result.output).toContain(fields);
+  });
+
   it("ticks Human cells, promotes status, and bumps updated_at in one edit", () => {
     const result = build(READY_TASKS);
 

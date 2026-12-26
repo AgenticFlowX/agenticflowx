@@ -153,6 +153,8 @@ export interface SignOffSummary {
   pendingAgentRows: number;
   pendingHumanRows: number;
   alreadyLiving: boolean;
+  /** Only an explicit legacy Draft can promote. Older hosts omit this hint. */
+  legacyDraft?: boolean;
 }
 
 /**

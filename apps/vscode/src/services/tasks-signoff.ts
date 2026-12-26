@@ -84,6 +84,7 @@ export function summarizeTasksSignOff(rawTasks: string): SignOffSummary {
     pendingAgentRows,
     pendingHumanRows,
     alreadyLiving,
+    legacyDraft: /^Draft$/i.test(frontmatter.status ?? ""),
   };
 }
 
@@ -101,10 +102,7 @@ export async function applyTasksSignOff(uri: vscode.Uri): Promise<{
   ok: boolean;
   rowsTicked: number;
   /**
-   * Resulting frontmatter status. `"Living"` when Sign Off promoted (or the
-   * file was already Living); otherwise the existing status verbatim from the
-   * document — `tasks.md` canonically goes `Draft → Living` with no
-   * `Approved` intermediate, so we never invent that label here.
+   * Return the existing status (empty if absent) or Living after a legacy Draft promotion.
    */
   newStatus: string;
   error?: string;
@@ -191,11 +189,8 @@ export function buildTasksSignOffEdit(
     signedOffRows++;
   }
 
-  // Status promotion is gated strictly on `summary.ready` — i.e. every body
-  // checkbox AND every Agent cell must be verified. When the user signs off
-  // mid-flight (relaxed mode), Human cells get ticked but the file stays at
-  // its current status until the work is fully complete.
-  const promotedStatus = signedOffRows > 0 && !summary.alreadyLiving && summary.ready;
+  // Modern tasks derive progress. Only a legacy top-level Draft can advance.
+  const promotedStatus = signedOffRows > 0 && summary.ready && summary.legacyDraft === true;
   const bumpedUpdatedAt = signedOffRows > 0;
   if (signedOffRows > 0) {
     applyFrontmatterEdits(document.uri, mutableEdit, rawTasks, frontmatter, {
@@ -225,9 +220,6 @@ function applyFrontmatterEdits(
   if (frontmatter.endLine < 0) return;
 
   const insertions: string[] = [];
-  if (values.status && frontmatter.statusLine === undefined) {
-    insertions.push(`status: ${values.status}`);
-  }
   if (frontmatter.updatedAtLine === undefined) {
     insertions.push(`updated_at: ${values.updatedAt}`);
   }
@@ -270,7 +262,7 @@ function parseFrontmatterInfo(rawTasks: string): FrontmatterInfo {
   const info: FrontmatterInfo = { endLine, status: null };
   for (let i = 1; i < endLine; i++) {
     const line = lines[i] ?? "";
-    const status = /^\s*status\s*:\s*(.+?)\s*$/.exec(line);
+    const status = /^status\s*:\s*(.+?)\s*$/.exec(line);
     if (status) {
       info.statusLine = i;
       info.status = stripYamlQuotes(status[1] ?? "");

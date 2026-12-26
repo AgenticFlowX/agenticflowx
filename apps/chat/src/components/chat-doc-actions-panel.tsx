@@ -1036,11 +1036,9 @@ function SignOffActionButton({
   onConfirm: (action: "tasks.signOff", uri: string) => void;
 }) {
   const [open, setOpen] = useState(false);
-  // Status promotion happens host-side only when `summary.ready` is true. When
-  // signable-but-not-ready (relaxed mode), Sign Off ticks Human cells but
-  // leaves the file at its current status until body tasks + Agent rows are
-  // also complete.
-  const willPromoteStatus = summary.ready && !summary.alreadyLiving;
+  // Hosts predating the hint promoted every ready, non-Living file.
+  const willPromoteStatus =
+    summary.ready && !summary.alreadyLiving && summary.legacyDraft !== false;
   const hasWarnings = summary.signable && !summary.ready;
 
   function confirm() {
@@ -1057,7 +1055,7 @@ function SignOffActionButton({
           size="xs"
           aria-label={`Sign Off Work Sessions — tick ${summary.pendingHumanRows} Human cell${
             summary.pendingHumanRows === 1 ? "" : "s"
-          }${hasWarnings ? " (status promotion blocked — see preview)" : ""}`}
+          }${hasWarnings ? " (incomplete work — see preview)" : ""}`}
           data-testid="doc-actions-sign-off-button"
           data-warn={hasWarnings ? "true" : "false"}
           className={cn(
@@ -1088,7 +1086,7 @@ function SignOffActionButton({
             className="mt-2 rounded-sm border border-amber-500/40 bg-amber-500/5 px-2 py-1.5 text-[11px] leading-snug text-amber-700 dark:text-amber-300"
             data-testid="doc-actions-sign-off-warning"
           >
-            <p className="font-medium">Sign Off allowed, status promotion blocked.</p>
+            <p className="font-medium">Some work is still pending.</p>
             <ul className="mt-1 space-y-0.5">
               {summary.pendingTasks > 0 ? (
                 <li>
@@ -1102,7 +1100,7 @@ function SignOffActionButton({
                   {summary.pendingAgentRows === 1 ? "" : "s"} not yet `[x]`
                 </li>
               ) : null}
-              <li>· status will stay at its current value until both are clean</li>
+              <li>· Only verified rows will be signed off</li>
             </ul>
           </div>
         ) : null}
@@ -1128,7 +1126,7 @@ function SignOffActionButton({
           ) : (
             <li className="flex items-start gap-2 text-muted-foreground">
               <BadgeCheck size={11} className="mt-0.5 shrink-0" aria-hidden />
-              <span>Status stays unchanged — promote later when work is fully complete</span>
+              <span>Status stays unchanged</span>
             </li>
           )}
           <li className="flex items-start gap-2">

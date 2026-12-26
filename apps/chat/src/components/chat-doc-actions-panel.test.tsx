@@ -826,10 +826,7 @@ describe("ChatDocActionsPanelBody", () => {
   //   @see docs/specs/100-package-shared/design.md [DES-SHARED-CHAT-PROTOCOL]
   // ---------------------------------------------------------------------------
 
-  // Sign Off-ready state: every body checkbox is `[x]` and every Work Sessions
-  // Agent cell is `[x]`, but pending Human cells remain — so the file is still
-  // `Draft`. Sign Off is precisely the action that flips it to `Living`. The
-  // canonical tasks.md lifecycle is `Draft → Living` (no `Approved` step).
+  // Legacy Draft document with Human sign-off pending.
   const READY_TASKS_CTX = {
     format: "standard" as const,
     section: "TASKS" as const,
@@ -846,6 +843,7 @@ describe("ChatDocActionsPanelBody", () => {
       pendingAgentRows: 0,
       pendingHumanRows: 3,
       alreadyLiving: false,
+      legacyDraft: true,
     },
   };
 
@@ -952,12 +950,30 @@ describe("ChatDocActionsPanelBody", () => {
 
     const popover = await screen.findByTestId("doc-actions-sign-off-popover");
     expect(popover).toHaveTextContent(/Tick 3 Human cells/);
-    // Source status is intentionally not named — tasks.md goes Draft → Living
-    // (the canonical afx-task lifecycle has no "Approved" intermediate), so
-    // the popover only states the destination.
+    // Preview the existing Draft transition.
     expect(popover).toHaveTextContent(/Promote status to Living/);
     expect(popover).not.toHaveTextContent(/Approved → Living/);
     expect(popover).toHaveTextContent(/Update updated_at/);
+  });
+
+  it("previews Human sign-off without a promotion for modern tasks", async () => {
+    const user = userEvent.setup();
+    render(
+      <ChatDocActionsPanelBody
+        workspaceMode="spec"
+        docContext={{
+          ...READY_TASKS_CTX,
+          signOff: { ...READY_TASKS_CTX.signOff, legacyDraft: false },
+        }}
+        onInsert={vi.fn()}
+        onAutoSend={vi.fn()}
+        onHostAction={vi.fn()}
+      />,
+    );
+    await user.click(screen.getByTestId("doc-actions-sign-off-button"));
+    const popover = await screen.findByTestId("doc-actions-sign-off-popover");
+    expect(popover).toHaveTextContent("Tick 3 Human cells");
+    expect(popover).not.toHaveTextContent(/Living|promote later/i);
   });
 
   it("notes that status is already Living when alreadyLiving is true", async () => {

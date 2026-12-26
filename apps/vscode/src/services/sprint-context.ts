@@ -1002,6 +1002,7 @@ function sameSignOff(left: SignOffSummary | undefined, right: SignOffSummary | u
     left.allTasksChecked === right.allTasksChecked &&
     left.allAgentVerified === right.allAgentVerified &&
     left.pendingHumanRows === right.pendingHumanRows &&
-    left.alreadyLiving === right.alreadyLiving
+    left.alreadyLiving === right.alreadyLiving &&
+    left.legacyDraft === right.legacyDraft
   );
 }
