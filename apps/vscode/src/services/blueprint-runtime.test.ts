@@ -1,5 +1,5 @@
 /**
- * Opt-in real Pi 1.7.0 subprocess/HTTP protocol integration; deterministic local model responses.
+ * Opt-in pinned Pi subprocess/HTTP integration with deterministic local model responses.
  * @see docs/specs/231-app-vscode-blueprint/spec.md [FR-16] [FR-19]
  * @see docs/specs/231-app-vscode-blueprint/design.md [DES-TEST] [DES-API]
  */
@@ -19,22 +19,20 @@ import { investigateRepository } from "./blueprint-investigation";
 import { loadBlueprintModel, saveBlueprintModel } from "./blueprint-model-store";
 
 it.skipIf(process.env["AFX_PI_INTEGRATION"] !== "1").each(["sdk", "rpc"] as const)(
-  "investigates through Pi 1.7.0 (%s), validates citations and reopens its model",
+  "investigates through the pinned Pi runtime (%s), validates citations and reopens its model",
   async (adapter) => {
+    const sdk = path.resolve(__dirname, "../../../../packages/agent/pi-sdk");
+    const manifest = JSON.parse(await readFile(path.join(sdk, "package.json"), "utf8"));
+    const expectedVersion = manifest.dependencies["@earendil-works/pi-coding-agent"];
+    const resources = path.resolve(__dirname, "../../resources/pi-sdk");
+    const bundled = JSON.parse(await readFile(path.join(resources, "package.json"), "utf8"));
+    expect(expectedVersion).toMatch(/^\d+\.\d+\.\d+$/);
+    expect(bundled.afxBundledPi.version).toBe(expectedVersion);
+
     const temporary = await mkdtemp(path.join(tmpdir(), "afx-real-pi-"));
     const root = path.join(temporary, "code");
     await mkdir(root);
-    const runtime = path.resolve(__dirname, "../../resources/pi-sdk/bootstrap.js");
-    const metadata = JSON.parse(
-      await readFile(
-        path.resolve(
-          __dirname,
-          "../../../../packages/agent/pi-sdk/node_modules/@earendil-works/pi-coding-agent/package.json",
-        ),
-        "utf8",
-      ),
-    );
-    expect(metadata.version).toBe("0.84.4");
+    const runtime = path.join(resources, "bootstrap.js");
     await writeFile(
       path.join(root, "main.ts"),
       "export function main() { return processAudio(); }\n",
@@ -96,7 +94,7 @@ it.skipIf(process.env["AFX_PI_INTEGRATION"] !== "1").each(["sdk", "rpc"] as cons
     });
     try {
       const address = server.address() as { port: number };
-      const binary = path.join(temporary, "pi-0844.mjs");
+      const binary = path.join(temporary, "pi-fixture.mjs");
       await writeFile(
         binary,
         `#!${process.execPath}\nimport { spawn } from "node:child_process";\nconst child = spawn(process.execPath, [${JSON.stringify(runtime)}, ...process.argv.slice(2)], { stdio: "inherit", env: process.env });\nchild.on("exit", code => process.exit(code ?? 1));\nprocess.on("SIGTERM", () => child.kill("SIGTERM"));\n`,
