@@ -2,6 +2,12 @@
 
 <!-- markdownlint-disable MD024 -->
 
+## [2.9.1] - 2026-12-27
+
+### Added
+
+- Bundle the core skills from [AFX v2.9.2](https://github.com/AgenticFlowX/afx/releases/tag/v2.9.2). The QA pack remains optional.
+
 ## [2.9.0] - 2026-12-27
 
 ### Added
