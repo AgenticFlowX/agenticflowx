@@ -94,6 +94,10 @@ When trailing arguments are passed (e.g., `/afx-help task`, `/afx-help guides se
 
 ## Available Commands
 
+### Product demos and UI quality
+
+For questions about showing a feature, checking a screen or setting up a demo, use `references/product-quality.md`. Explain one relevant action using the supplied context. Offer the planning preview for an unfinished journey, the optional QA demo for a walkthrough, or interactive acceptance for a quality check. Use normal language when a skill is absent. Keep help read-only.
+
 ### Intent Map
 
 ```bash

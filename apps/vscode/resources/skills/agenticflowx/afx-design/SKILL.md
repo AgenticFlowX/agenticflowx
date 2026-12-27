@@ -10,7 +10,7 @@ metadata:
 
 # /afx-design
 
-Technical design authoring, validation, review, and approval for `design.md` artifacts.
+This skill owns `design.md`. Draft it from an approved spec, validate its structure and review its quality. Approval unlocks task planning.
 
 ## Blueprint context
 
@@ -18,11 +18,7 @@ When `AFX_BLUEPRINT_CONTEXT_JSON` is supplied, first load `../afx-help/reference
 
 ## Configuration
 
-**Read config** using two-tier resolution: `.afx/.afx.yaml` (managed defaults) + `.afx.yaml` (user overrides).
-
-- `paths.specs` - Where spec files live (default: `docs/specs`)
-
-If neither file exists, use defaults.
+Read managed defaults from `.afx/.afx.yaml` and apply overrides from `.afx.yaml`. If neither exists, use defaults. The default for `paths.specs` is `docs/specs`.
 
 ## Usage
 
@@ -34,9 +30,9 @@ If neither file exists, use defaults.
 /afx-design approve <name>                 # Approve design (unlocks task planning)
 ```
 
-## Purpose
+## Plan a visible outcome
 
-Owns the `design.md` artifact exclusively. Handles design authoring from approved specs, structural validation, quality review, and approval gating that unlocks the task planning phase.
+When creating or refining a user-facing change, proactively use the planning handoff in `../afx-help/references/product-quality.md`. Capture the user goal, what to show, and what to inspect in the existing criteria or task notes. Link an existing guide where useful. Skip unrelated work. Preserve approval gates. Do not create demo files or launch a session just because the plan mentions a UI.
 
 ## SDD Vocabulary (CANONICAL)
 

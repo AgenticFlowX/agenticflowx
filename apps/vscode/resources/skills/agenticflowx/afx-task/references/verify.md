@@ -4,6 +4,8 @@
 
 Compare the selected task with its governing criteria. A static match alone cannot establish that a control works, data persisted or a human approved.
 
+For UI criteria, trace expected labels, icons and responsive states to the approved source. Check for rendered review, usability observations and independent readback at the relevant sizes. Separate functional success from visual gaps. Screenshots without review and demo playback alone cannot close those criteria. Route missing interaction checks to the project's authorised QA flow.
+
 **Implementation:**
 
 1. **Resolve the task artifact** — find the selected group in standard tasks or Dash (`### N.N`) or Sprint (`#### N.N`). Keep its existing schema.
