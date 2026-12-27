@@ -195,7 +195,7 @@ jobs:
           gh release download "$prior" -p "agenticflowx-${prior#v}.vsix" -O "$RUNNER_TEMP/previous.vsix"
           echo "PRIOR=$prior" >> "$GITHUB_ENV"
       - run: pnpm --dir apps/vscode-e2e exec tsc -p tsconfig.json
-      - run: xvfb-run -a node scripts/release/smoke.mjs "$PRIOR" "$RUNNER_TEMP/previous.vsix"
+      - run: xvfb-run -a pnpm run release:smoke "$PRIOR" "$RUNNER_TEMP/previous.vsix"
       - run: |
           pnpm --filter "./apps/vscode" run release:tools > "$RUNNER_TEMP/publish-help"
           grep -- --oidc "$RUNNER_TEMP/publish-help"

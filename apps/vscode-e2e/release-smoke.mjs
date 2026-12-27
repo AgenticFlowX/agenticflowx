@@ -1,20 +1,21 @@
 // @see docs/specs/520-ci-publish/spec.md [FR-1]
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import console from "node:console";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import process from "node:process";
 
-import { file, manifest } from "./package.mjs";
-import { stable } from "./plan.mjs";
-
-const require = createRequire(resolve("apps/vscode-e2e/package.json"));
-const {
+import {
   downloadAndUnzipVSCode,
   resolveCliPathFromVSCodeExecutablePath,
   runTests,
-} = require("@vscode/test-electron");
+} from "@vscode/test-electron";
+
+import { file, manifest } from "../../scripts/release/package.mjs";
+import { stable } from "../../scripts/release/plan.mjs";
+
 const [prior, previousFile] = process.argv.slice(2);
 assert(stable.test(prior) && prior !== "v" + manifest.version);
 const exe = await downloadAndUnzipVSCode("1.105.0");
