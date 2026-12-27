@@ -3,9 +3,9 @@ afx: true
 type: SPEC
 status: Approved
 owner: "@rixrix"
-version: "1.2"
+version: "1.3"
 created_at: "2026-04-26T04:32:48.000Z"
-updated_at: "2026-12-27T04:45:32.000Z"
+updated_at: "2026-12-27T08:29:42.000Z"
 tags: [ci, publish, vsix, licensing, third-party-notices]
 depends_on: [510-ci-release]
 ---
@@ -21,4 +21,4 @@ depends_on: [510-ci-release]
 
 ## Constraints
 
-Dry runs have read-only repository access and no publisher identity. Keep the live switch off outside authorised publication. A store retry uses the same asset. See the [maintainer runbook](../../releasing.md).
+Rehearsals may dispatch checks but cannot publish. Dry runs have read-only repository access and no publisher identity. Automatic publication requires an explicit repository setting. Keep the manual live switch off outside authorised recovery. A store retry uses the same asset. See the [maintainer runbook](../../releasing.md).

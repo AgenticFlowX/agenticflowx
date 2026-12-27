@@ -1,13 +1,17 @@
 name: Publish extension
 on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17,47 * * * *"
   workflow_dispatch:
     inputs:
       mode:
         description: Build a candidate, publish the tested candidate or reconcile a store
         required: true
         type: choice
-        default: dry-run
-        options: [dry-run, publish, visual-studio-marketplace, open-vsx]
+        default: preview
+        options: [preview, rehearse, dry-run, publish, visual-studio-marketplace, open-vsx]
       candidate:
         description: Successful dry-run ID for publication
         type: string
@@ -25,8 +29,89 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  plan:
+    if: >-
+      github.repository == 'AgenticFlowX/agenticflowx' && github.ref == 'refs/heads/main' &&
+      (inputs.mode == 'preview' || inputs.mode == 'rehearse' ||
+       (github.event_name != 'workflow_dispatch' && vars.AFX_AUTO_RELEASE == 'enabled'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      tag: ${{ steps.plan.outputs.tag }}
+      pin: ${{ steps.plan.outputs.pin }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: "22.21.0"
+          package-manager-cache: false
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/release/automatic.mjs plan
+
+  stage:
+    needs: plan
+    if: github.event_name != 'workflow_dispatch' && vars.AFX_AUTO_RELEASE == 'enabled' && needs.plan.outputs.tag != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: read
+    outputs:
+      source: ${{ steps.prepare.outputs.source }}
+      branch: ${{ steps.prepare.outputs.branch }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: true
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: "22.21.0"
+          package-manager-cache: false
+      - id: prepare
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.plan.outputs.tag }}
+          PIN: ${{ needs.plan.outputs.pin }}
+        run: node scripts/release/automatic.mjs stage
+
+  qualify:
+    needs: [plan, stage]
+    if: >-
+      !cancelled() && needs.plan.result == 'success' &&
+      (needs.stage.result == 'success' || inputs.mode == 'rehearse')
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    permissions:
+      actions: write
+      contents: read
+    outputs:
+      checks: ${{ steps.verify.outputs.checks }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: "22.21.0"
+          package-manager-cache: false
+      - id: verify
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE: ${{ needs.stage.outputs.source || github.sha }}
+          BRANCH: ${{ needs.stage.outputs.branch || 'main' }}
+        run: node scripts/release/automatic.mjs qualify
+
   gate:
-    if: github.repository == 'AgenticFlowX/agenticflowx' && github.ref == 'refs/heads/main'
+    if: >-
+      github.repository == 'AgenticFlowX/agenticflowx' && github.ref == 'refs/heads/main' &&
+      github.event_name == 'workflow_dispatch' && inputs.mode != 'preview' && inputs.mode != 'rehearse'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -56,19 +141,30 @@ jobs:
           fi
           if [[ "$MODE" == publish ]]; then
             [[ "$CANDIDATE" =~ ^[0-9]+$ ]]
-            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CANDIDATE" | jq -e --arg sha "$GITHUB_SHA" '
-              .head_sha==$sha and .head_branch=="main" and .event=="workflow_dispatch"
-              and .conclusion=="success" and .path==".github/workflows/publish-stores.yml"'
+            recovery=$(sed -n 's/^recovery=//p' "$GITHUB_OUTPUT")
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CANDIDATE" | jq -e --arg sha "$GITHUB_SHA" --arg base "$recovery" '
+              .head_branch=="main" and .path==".github/workflows/publish-stores.yml" and
+              ((.head_sha==$sha and .event=="workflow_dispatch" and .conclusion=="success") or
+               (.head_sha==$base and (.event=="push" or .event=="schedule") and .status=="completed"))'
+            if [[ -n "$recovery" ]]; then
+              gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CANDIDATE/jobs" |
+                jq -e 'any(.jobs[]; .name=="candidate" and .conclusion=="success")'
+            fi
           fi
 
   candidate:
-    needs: gate
-    if: inputs.mode == 'dry-run'
+    needs: [gate, stage, qualify]
+    if: >-
+      !cancelled() && ((needs.gate.result == 'success' && inputs.mode == 'dry-run') ||
+      (needs.qualify.result == 'success' && (inputs.mode == 'rehearse' || needs.stage.result == 'success')))
+    outputs:
+      digest: ${{ steps.package.outputs.digest }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          ref: ${{ needs.stage.outputs.source || github.sha }}
           fetch-depth: 2 # The store preview reads the parent extension version.
           persist-credentials: false
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
@@ -82,16 +178,35 @@ jobs:
       - run: pnpm legal:check
       - run: mkdir -p bin && pnpm run build:vsix
       - run: pnpm legal:verify-vsix bin
-      - run: node scripts/release/package.mjs create
+      - id: package
         env:
-          CHECKS: ${{ needs.gate.outputs.checks }}
+          CHECKS: ${{ needs.qualify.outputs.checks || needs.gate.outputs.checks }}
+        run: |
+          node scripts/release/package.mjs create
+          echo "digest=$(jq -r .sha256 bin/release.json)" >> "$GITHUB_OUTPUT"
+      - name: Fetch the prior stable VSIX for upgrade verification
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(jq -r .version apps/vscode/package.json)
+          prior=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=50" | jq -er --arg tag "v$version" \
+            '[.[] | select(.draft == false and .prerelease == false and .tag_name != $tag)][0].tag_name')
+          [[ "$prior" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          gh release download "$prior" -p "agenticflowx-${prior#v}.vsix" -O "$RUNNER_TEMP/previous.vsix"
+          echo "PRIOR=$prior" >> "$GITHUB_ENV"
+      - run: pnpm --dir apps/vscode-e2e exec tsc -p tsconfig.json
+      - run: xvfb-run -a node scripts/release/smoke.mjs "$PRIOR" "$RUNNER_TEMP/previous.vsix"
       - run: |
           pnpm --filter "./apps/vscode" run release:tools > "$RUNNER_TEMP/publish-help"
           grep -- --oidc "$RUNNER_TEMP/publish-help"
           grep -- --trusted-publishing "$RUNNER_TEMP/publish-help"
-          node scripts/release/store.mjs visual-studio-marketplace
-          node scripts/release/store.mjs open-vsx
+          if [[ "$GITHUB_EVENT_NAME" != workflow_dispatch || "$MODE" == dry-run ]]; then
+            node scripts/release/store.mjs visual-studio-marketplace
+            node scripts/release/store.mjs open-vsx
+          fi
           cat bin/SHA256SUMS >> "$GITHUB_STEP_SUMMARY"
+        env:
+          MODE: ${{ inputs.mode }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: verified-vsix
@@ -100,8 +215,11 @@ jobs:
           retention-days: 14
 
   github:
-    needs: gate
-    if: inputs.mode == 'publish' && vars.AFX_PUBLISH == 'live'
+    needs: [gate, stage, candidate]
+    if: >-
+      !cancelled() && (
+      (needs.gate.result == 'success' && inputs.mode == 'publish' && vars.AFX_PUBLISH == 'live') ||
+      (needs.stage.result == 'success' && needs.candidate.result == 'success' && vars.AFX_AUTO_RELEASE == 'enabled'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -110,6 +228,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          ref: ${{ needs.stage.outputs.source || github.sha }}
           fetch-depth: 0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
@@ -119,25 +238,29 @@ jobs:
         with:
           name: verified-vsix
           path: bin
-          run-id: ${{ inputs.candidate }}
+          run-id: ${{ inputs.candidate || github.run_id }}
           github-token: ${{ github.token }}
       - env:
           GH_TOKEN: ${{ github.token }}
-          DIGEST: ${{ inputs.digest }}
-          CANDIDATE: ${{ inputs.candidate }}
+          DIGEST: ${{ inputs.digest || needs.candidate.outputs.digest }}
+          CANDIDATE: ${{ inputs.candidate || github.run_id }}
+          AUTOMATIC: ${{ needs.stage.result == 'success' }}
+          SOURCE: ${{ needs.stage.outputs.source }}
         run: |
           jq -e --arg hash "$DIGEST" --arg id "$CANDIDATE" '.sha256==$hash and .run==$id' bin/release.json
           node scripts/release/github.mjs
 
   stores:
-    needs: [gate, github]
+    needs: [gate, plan, stage, candidate, github]
     if: >-
-      !cancelled() && needs.gate.result == 'success' && vars.AFX_PUBLISH == 'live' &&
-      (needs.github.result == 'success' || inputs.mode == 'open-vsx' || inputs.mode == 'visual-studio-marketplace')
+      !cancelled() && (
+      (needs.gate.result == 'success' && vars.AFX_PUBLISH == 'live' &&
+        (needs.github.result == 'success' || inputs.mode == 'open-vsx' || inputs.mode == 'visual-studio-marketplace')) ||
+      (needs.stage.result == 'success' && needs.github.result == 'success' && vars.AFX_AUTO_RELEASE == 'enabled'))
     strategy:
       fail-fast: false
       matrix:
-        destination: ${{ fromJSON(inputs.mode == 'publish' && '["visual-studio-marketplace","open-vsx"]' || format('["{0}"]', inputs.mode)) }}
+        destination: ${{ fromJSON(needs.github.result == 'success' && '["visual-studio-marketplace","open-vsx"]' || format('["{0}"]', inputs.mode)) }}
     environment: ${{ matrix.destination }}
     runs-on: ubuntu-latest
     timeout-minutes: 35
@@ -148,6 +271,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+          ref: ${{ needs.stage.outputs.source || github.sha }}
           fetch-depth: 0
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
@@ -156,10 +280,11 @@ jobs:
           package-manager-cache: false
       - env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ needs.gate.outputs.tag }}
-          DIGEST: ${{ inputs.digest }}
+          TAG: ${{ needs.plan.outputs.tag || needs.gate.outputs.tag }}
+          SOURCE: ${{ needs.stage.outputs.source || github.sha }}
+          DIGEST: ${{ inputs.digest || needs.candidate.outputs.digest }}
         run: |
-          test "$(git rev-parse "$TAG^{commit}")" = "$GITHUB_SHA"
+          test "$(git rev-parse "$TAG^{commit}")" = "$SOURCE"
           gh release download "$TAG" --dir bin
           jq -e --arg hash "$DIGEST" '.sha256==$hash' bin/release.json
           node scripts/release/package.mjs
@@ -167,3 +292,28 @@ jobs:
       - env:
           STORE: ${{ matrix.destination }}
         run: node scripts/release/store.mjs "$STORE" live
+
+  retire:
+    needs: [stage, github]
+    if: always() && needs.stage.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: true
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: "22.21.0"
+          package-manager-cache: false
+      - env:
+          BRANCH: ${{ needs.stage.outputs.branch }}
+          SOURCE: ${{ needs.stage.outputs.source }}
+        run: |
+          [[ "$BRANCH" =~ ^automation/release-[0-9]+-[0-9]+$ ]]
+          ref="refs/heads/$BRANCH"
+          test "$(git ls-remote origin "$ref" | cut -f1)" = "$SOURCE"
+          git push origin ":$ref"
