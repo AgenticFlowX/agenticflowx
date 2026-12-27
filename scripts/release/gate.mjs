@@ -7,7 +7,7 @@ import { pathToFileURL } from "node:url";
 
 import { metadata } from "./blueprint.mjs";
 import { manifest, tag } from "./package.mjs";
-import { git, preview, stable } from "./plan.mjs";
+import { extensionVersion, git, preview, stable } from "./plan.mjs";
 
 export const repo = "AgenticFlowX/agenticflowx";
 export const gh = (...args) => execFileSync("gh", args, { encoding: "utf8" }).trim();
@@ -41,10 +41,12 @@ export function checkJobs(jobs, required) {
     );
 }
 export function validateSquash(candidate, base, tree) {
-  assert.deepEqual(
-    candidate.parents.map((p) => p.sha),
-    [base],
-    "Expected one release commit based on tested main",
+  // A corrected release branch may merge current main as its final parent.
+  assert([1, 2].includes(candidate.parents.length));
+  assert.equal(
+    candidate.parents.at(-1).sha,
+    base,
+    "Release must include tested main as its last parent",
   );
   assert.equal(candidate.tree.sha, tree, "Squash changed the reviewed tree");
   return candidate.sha;
@@ -87,17 +89,7 @@ export function gate() {
     const release = JSON.parse(gh("api", "repos/AgenticFlowX/afx/releases/tags/" + pin));
     assert(!release.draft && !release.prerelease && release.tag_name === pin);
   }
-  // An explicitly reviewed core update can align both versions without a separate feature commit.
-  assert(
-    plan.next === tag ||
-      (!plan.next &&
-        update &&
-        tag === pin &&
-        git("tag", "--list", plan.previous, tag, "--sort=version:refname").split("\n")[0] ===
-          plan.previous &&
-        tag.localeCompare(plan.previous, "en", { numeric: true }) > 0),
-    "Version mismatch",
-  );
+  assert.equal(extensionVersion(plan, update ? pin : undefined), tag, "Version mismatch");
   const runs = api("actions/runs?event=push&branch=main&head_sha=" + sha).workflow_runs;
   const checks = [];
   for (const [workflow, required] of Object.entries({

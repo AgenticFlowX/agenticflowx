@@ -6,11 +6,11 @@ import { readFileSync, writeFileSync } from "node:fs";
 
 import { hostDir, metadata, provenance } from "./blueprint.mjs";
 import { gh, main } from "./gate.mjs";
-import { git, preview, stable } from "./plan.mjs";
+import { extensionVersion, git, preview, stable } from "./plan.mjs";
 
 const plan = preview();
 const pin = process.argv[2];
-const next = plan.next ?? pin;
+const next = extensionVersion(plan, pin);
 if (!next) {
   console.log("No eligible release");
   process.exit(0);
