@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { checkJobs, repo, validatePR } from "./gate.mjs";
+import { checkJobs, repo, validatePR, validateSquash } from "./gate.mjs";
 import { reconcile } from "./github.mjs";
 import { file, names, tag } from "./package.mjs";
 import { propose } from "./propose.mjs";
@@ -79,4 +79,12 @@ test("a repeated proposal returns the same PR and rejects stale heads", () => {
   assert.equal(propose(pulls, "tested", create), "pr");
   assert.equal(pulls.length, 1);
   assert.throws(() => propose(pulls, "stale", create));
+});
+
+test("squash must preserve the release tree and parent", () => {
+  const candidate = { parents: [{ sha: "base" }], tree: { sha: "tree" }, sha: "head" };
+  assert.equal(validateSquash(candidate, "base", "tree"), "head");
+  assert.throws(() => validateSquash(candidate, "base", "drift"));
+  assert.throws(() => validateSquash(candidate, "advanced", "tree"));
+  assert.throws(() => validateSquash({ ...candidate, parents: [] }, "base", "tree"));
 });

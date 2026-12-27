@@ -39,19 +39,31 @@ export function checkJobs(jobs, required) {
       name,
     );
 }
+export function validateSquash(candidate, base, tree) {
+  assert.deepEqual(
+    candidate.parents.map((p) => p.sha),
+    [base],
+    "Expected one release commit based on tested main",
+  );
+  assert.equal(candidate.tree.sha, tree, "Squash changed the reviewed tree");
+  return candidate.sha;
+}
 export function gate() {
   const sha = git("rev-parse", "HEAD");
   assert.equal(process.env.GITHUB_REPOSITORY, repo);
   assert.equal(process.env.GITHUB_REF, "refs/heads/main");
   assert.equal(main(), sha);
-  const [base, head, ...extra] = git("show", "-s", "--format=%P", sha).split(" ");
-  assert(head && !extra.length, "Expected a merge commit");
+  const [base, ...extra] = git("show", "-s", "--format=%P", sha).split(" ");
+  assert(base && !extra.length, "Expected a squash commit");
   const prs = api("commits/" + sha + "/pulls").filter((p) => p.merge_commit_sha === sha);
   assert.equal(prs.length, 1);
   const pr = api("pulls/" + prs[0].number);
+  const head = validateSquash(
+    api("git/commits/" + pr.head.sha),
+    base,
+    git("rev-parse", sha + "^{tree}"),
+  );
   validatePR(pr, sha, base, head, git("diff", "--name-only", base, sha).split("\n"));
-  assert.equal(git("rev-parse", head + "^{tree}"), git("rev-parse", sha + "^{tree}"));
-  assert.equal(git("merge-base", head, base), base);
   const merger = pr.merged_by.login;
   assert(
     ["admin", "maintain"].includes(api("collaborators/" + merger + "/permission").role_name),

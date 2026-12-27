@@ -38,7 +38,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       "](https://github.com/AgenticFlowX/afx/releases/tag/" +
       pin +
       "). The QA pack remains optional.",
-    "Review the changelog and generated resources. Merge with a merge commit after checks pass.",
+    "Review the changelog and generated resources. Squash merge after checks pass.",
     "Pending after merge: qualify the exact main revision, install and upgrade the candidate, and verify GitHub, Visual Studio Marketplace and Open VSX.",
   ].join("\n\n");
   console.log(
