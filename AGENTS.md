@@ -496,8 +496,8 @@ Canonical spec folders for this repository. Naming convention: 3-digit ranged nu
 | `410-dx-quality`                   | DX quality — ESLint flat config, Prettier, markdownlint, knip, size-limit     | root config files                          |
 | `420-dx-testing`                   | Testing — Vitest workspace, Playwright (webview), vscode-test-electron (e2e)  | test config + e2e                          |
 | `500-ci-code-qa`                   | CI gate — PR lint/types/unit/e2e/bundle-size/pr-title jobs                    | `.github/workflows/code-qa.yml`            |
-| `510-ci-release`                   | CI release — release-please CHANGELOG + version bump                          | `.github/workflows/release-please.yml`     |
-| `520-ci-publish`                   | CI publish — build VSIX on release; attach to GitHub Release                  | `.github/workflows/build-vsix.yml`         |
+| `510-ci-release`                   | CI release — Conventional Commit version planning                             | `scripts/release/plan.mjs`                 |
+| `520-ci-publish`                   | CI publish — verify a VSIX and publish the same file to both stores           | `.github/workflows/publish-stores.yml`     |
 
 **Dependency graph** (depends_on relationships):
 

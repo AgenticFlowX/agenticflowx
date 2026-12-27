@@ -666,7 +666,7 @@ async function resolveVsixPath(repoRoot, target) {
 }
 
 /** Read regular, non-ZIP64 entries from a VSIX archive. */
-function readZipEntries(buffer) {
+export function readZipEntries(buffer) {
   const eocd = findEndOfCentralDirectory(buffer);
   const count = buffer.readUInt16LE(eocd + 10);
   let offset = buffer.readUInt32LE(eocd + 16);

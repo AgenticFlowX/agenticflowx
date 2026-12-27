@@ -5,7 +5,7 @@ status: Living
 owner: "@rixrix"
 version: "1.2"
 created_at: "2026-04-26T04:32:48.000Z"
-updated_at: "2026-05-17T09:04:20.000Z"
+updated_at: "2026-12-27T04:45:32.000Z"
 tags: ["ci", "release", "release-please", "changelog", "semver", "changelogen", "traceability"]
 spec: spec.md
 ---
@@ -14,7 +14,11 @@ spec: spec.md
 
 ---
 
-## [DES-OVR] Overview
+## Current release path
+
+The [maintainer runbook](../../releasing.md) and current spec supersede the original deployment plan below. Version planning uses `scripts/release/plan.mjs`. The only publishing workflow is `publish-stores.yml`. It verifies the merged release PR and promotes the tested artifact by digest using short-lived identities.
+
+## [DES-OVR] Original design (historical)
 
 `release-please.yml` is triggered manually via `workflow_dispatch` (full automation via `push: main` is a one-line toggle for later). `googleapis/release-please-action@v4` reads Conventional Commit history since the last release tag, updates `CHANGELOG.md`, bumps `version` in `package.json`, and opens or updates a single release PR. Merging that PR creates a git tag and a GitHub Release — which then triggers the publish workflow. Locally, `pnpm changelog` runs `changelogen --dry` for a no-network CHANGELOG preview.
 

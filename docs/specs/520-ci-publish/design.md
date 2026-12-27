@@ -5,7 +5,7 @@ status: Approved
 owner: "@rixrix"
 version: "1.3"
 created_at: "2026-04-26T04:32:48.000Z"
-updated_at: "2026-07-19T03:56:24.000Z"
+updated_at: "2026-12-27T04:45:32.000Z"
 tags: ["ci", "publish", "vsix", "traceability", "licensing", "third-party-notices"]
 spec: spec.md
 ---
@@ -14,7 +14,11 @@ spec: spec.md
 
 ---
 
-## [DES-OVR] Overview
+## Current release path
+
+The [maintainer runbook](../../releasing.md) and current spec supersede the original deployment plan below. Version planning uses `scripts/release/plan.mjs`. The only publishing workflow is `publish-stores.yml`. It verifies the merged release PR and promotes the tested artifact by digest using short-lived identities.
+
+## [DES-OVR] Original design (historical)
 
 `build-vsix.yml` triggers on GitHub Release published events matching `v*` tags. It builds all packages, packages a VSIX with `vsce`, and attaches the VSIX as a GitHub Release asset. Marketplace upload (VS Code Marketplace, OpenVSX) is performed manually by the developer by downloading the VSIX artifact from the release.
 

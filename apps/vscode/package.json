@@ -982,6 +982,7 @@
   "scripts": {
     "build": "node esbuild.mjs",
     "dev": "node esbuild.mjs --watch",
+    "release:tools": "vsce publish --help && ovsx publish --help",
     "sync:skills": "node ./scripts/sync-skills.mjs",
     "prepare:webviews": "node ./scripts/prepare-webviews.mjs",
     "prepare:pi-sdk": "pnpm --filter @afx/agent-pi-sdk build && node ./scripts/prepare-pi-sdk.mjs",
@@ -1008,6 +1009,7 @@
     "@types/node": "^25.9.9",
     "@vitest/coverage-v8": "^4.1.12",
     "@vscode/vsce": "^4.1.1",
+    "ovsx": "1.5.0",
     "ajv": "8.20.0",
     "ajv-formats": "3.0.1",
     "esbuild": "^0.28.2",
