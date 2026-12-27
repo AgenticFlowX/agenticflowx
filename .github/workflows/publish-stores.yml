@@ -85,8 +85,9 @@ jobs:
         env:
           CHECKS: ${{ needs.gate.outputs.checks }}
       - run: |
-          pnpm --dir apps/vscode exec vsce publish --help | grep -- --oidc
-          pnpm --dir apps/vscode exec ovsx publish --help | grep -- --trusted-publishing
+          pnpm --filter "./apps/vscode" run release:tools > "$RUNNER_TEMP/publish-help"
+          grep -- --oidc "$RUNNER_TEMP/publish-help"
+          grep -- --trusted-publishing "$RUNNER_TEMP/publish-help"
           node scripts/release/store.mjs visual-studio-marketplace
           node scripts/release/store.mjs open-vsx
           cat bin/SHA256SUMS >> "$GITHUB_STEP_SUMMARY"

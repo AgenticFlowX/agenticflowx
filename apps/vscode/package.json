@@ -982,6 +982,7 @@
   "scripts": {
     "build": "node esbuild.mjs",
     "dev": "node esbuild.mjs --watch",
+    "release:tools": "vsce publish --help && ovsx publish --help",
     "sync:skills": "node ./scripts/sync-skills.mjs",
     "prepare:webviews": "node ./scripts/prepare-webviews.mjs",
     "prepare:pi-sdk": "pnpm --filter @afx/agent-pi-sdk build && node ./scripts/prepare-pi-sdk.mjs",
