@@ -34,6 +34,10 @@ If neither file exists, use defaults.
 /afx-design approve <name>                 # Approve design (unlocks task planning)
 ```
 
+## Plan a visible outcome
+
+When creating or refining a user-facing change, proactively use the planning handoff in `../afx-help/references/product-quality.md`. Capture the user goal, what to show, and what to inspect in the existing criteria or task notes. Link an existing guide where useful. Skip unrelated work. Preserve approval gates. Do not create demo files or launch a session just because the plan mentions a UI.
+
 ## Purpose
 
 Owns the `design.md` artifact exclusively. Handles design authoring from approved specs, structural validation, quality review, and approval gating that unlocks the task planning phase.

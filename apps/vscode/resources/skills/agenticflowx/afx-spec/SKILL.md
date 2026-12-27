@@ -5,7 +5,7 @@ license: MIT
 metadata:
   afx-owner: "@rix"
   afx-tags: "workflow,spec,requirements,validation,lifecycle"
-  afx-argument-hint: "create | refine | discuss | validate | review | approve"
+  afx-argument-hint: "create | refine | discuss | validate | review | approve | demo"
 ---
 
 # /afx-spec
@@ -18,9 +18,21 @@ When `AFX_BLUEPRINT_CONTEXT_JSON` is supplied, first load `../afx-help/reference
 
 Specification management, review, authoring, and approval for spec-centric workflows. Provides a spec-centric interface for managing specifications throughout their lifecycle. Focuses on operations that require agent reasoning — validation, gap analysis, quality review, content authoring, and approval workflows.
 
-Route on the `afx-argument-hint` subcommands: `create | refine | discuss | validate | review | approve`. Read the matching reference (below) only when running that subcommand.
+Route on the `afx-argument-hint` subcommands: `create | refine | discuss | validate | review | approve | demo`. Use the demo handoff below for `demo`. For other actions, read the matching reference only when running that subcommand.
 
 **SDD vocabulary, the display rule, execution contract, and config resolution** live in [references/lifecycle.md](references/lifecycle.md). `Refine` improves the living artifact; `validate` checks structure; `review` applies LLM quality judgment; `approve` advances a lifecycle gate. `Verify` belongs to `/afx-task verify` and `/afx-check`, not here.
+
+## Plan a visible outcome
+
+When creating or refining a user-facing change, proactively use the planning handoff in `../afx-help/references/product-quality.md`. Capture the user goal, what to show, and what to inspect in the existing criteria or task notes. Link an existing guide where useful. Skip unrelated work. Preserve approval gates. Do not create demo files or launch a session just because the plan mentions a UI.
+
+## Optional demo handoff
+
+For `/afx-spec demo <feature> [preview|create|run|resume|refresh]`, resolve the specification, design, linked tasks and evidence using the normal context rules. Preserve separate artifact and code roots. Only a leading `demo` selects this route. Use a clear active feature if omitted and ask when ambiguous. Check source links after graduation.
+
+Default to a read-only preview of the audience, source IDs, visible action, expected result, alternate path and cleanup. During requested authoring, link the scenario before Work Sessions where applicable. Keep existing approvals and ownership rules. Do not modify documents or launch anything during preview.
+
+For an explicit action, hand the selected source and intent to the optional `/afx-agent-led-demo <action> <feature>` skill. It owns the scenario and playback. If delegation is unavailable, give that invocation. If the skill is absent, explain how to add the QA pack and stop. Do not install tools, execute tests or change approval state from this planning surface.
 
 ## Ownership & Mutation Boundary
 

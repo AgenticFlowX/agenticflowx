@@ -5,7 +5,7 @@ license: MIT
 metadata:
   afx-owner: "@rix"
   afx-tags: "workflow,dash,surgical,bugfix,refactor,lightweight"
-  afx-argument-hint: "new | refine | code | verify | graduate"
+  afx-argument-hint: "new | refine | code | verify | graduate | demo"
 ---
 
 # afx-dash — Low-Ceremony Structured Work
@@ -39,6 +39,18 @@ Apply only as much structure as the change earns. A Dash is a durable **Purpose 
 - Task groups use stable `### N.N` WBS IDs compatible with Sprint/full tasks.
 - Work Sessions are append-only, always the final section, and use the exact shared six-column schema: `Date | Task | Action | Files Modified | Agent | Human`.
 - Re-evaluate complexity after every action (see Escalation).
+
+## Plan a visible outcome
+
+When creating or refining a user-facing change, proactively use the planning handoff in `../afx-help/references/product-quality.md`. Capture the user goal, what to show, and what to inspect in the existing criteria or task notes. Link an existing guide where useful. Skip unrelated work. Preserve approval gates. Do not create demo files or launch a session just because the plan mentions a UI.
+
+## Optional demo handoff
+
+For `/afx-dash demo <feature> [preview|create|run|resume|refresh]`, resolve the Dash Purpose, numbered tasks and evidence using the normal context rules. Preserve separate artifact and code roots. Only a leading `demo` selects this route. Use a clear active feature if omitted and ask when ambiguous. Check source links after graduation.
+
+Default to a read-only preview of the audience, source IDs, visible action, expected result, alternate path and cleanup. During requested authoring, link the scenario before Work Sessions where applicable. Keep existing approvals and ownership rules. Do not modify documents or launch anything during preview.
+
+For an explicit action, hand the selected source and intent to the optional `/afx-agent-led-demo <action> <feature>` skill. It owns the scenario and playback. If delegation is unavailable, give that invocation. If the skill is absent, explain how to add the QA pack and stop. Do not install tools, execute tests or change approval state from this planning surface.
 
 ## Subcommand Routing
 
