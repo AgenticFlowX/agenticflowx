@@ -5,6 +5,7 @@ import { execFileSync } from "node:child_process";
 import { appendFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
+import { metadata } from "./blueprint.mjs";
 import { manifest, tag } from "./package.mjs";
 import { git, preview, stable } from "./plan.mjs";
 
@@ -27,7 +28,7 @@ export function validatePR(pr, sha, base, head, paths) {
   assert(paths.includes("apps/vscode/package.json") && paths.includes("CHANGELOG.md"));
   for (const path of paths)
     assert(
-      ["apps/vscode/package.json", "CHANGELOG.md"].includes(path) ||
+      ["apps/vscode/package.json", "CHANGELOG.md", metadata].includes(path) ||
         path.startsWith("apps/vscode/resources/skills/agenticflowx/"),
       path,
     );
@@ -75,6 +76,11 @@ export function gate() {
   assert([plan.previous, tag].includes(latest), "Unexpected release history");
   const pin = manifest.afxSkillsPin;
   assert(stable.test(pin) && !process.env.AFX_REF);
+  const original = JSON.parse(git("show", base + ":" + metadata));
+  assert.deepEqual(JSON.parse(git("show", sha + ":" + metadata)), {
+    ...original,
+    publication: pin,
+  });
   const update = before.afxSkillsPin !== pin;
   assert.deepEqual({ ...before, version: manifest.version, afxSkillsPin: pin }, manifest);
   if (update) {

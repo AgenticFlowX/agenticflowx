@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 
+import { metadata, provenance } from "./blueprint.mjs";
 import { checkJobs, repo, validatePR, validateSquash } from "./gate.mjs";
 import { reconcile } from "./github.mjs";
 import { file, names, tag } from "./package.mjs";
@@ -87,4 +89,15 @@ test("squash must preserve the release tree and parent", () => {
   assert.throws(() => validateSquash(candidate, "base", "drift"));
   assert.throws(() => validateSquash(candidate, "advanced", "tree"));
   assert.throws(() => validateSquash({ ...candidate, parents: [] }, "base", "tree"));
+});
+
+test("advance Blueprint publication only if the reviewed host bytes still match", () => {
+  const record = JSON.parse(readFileSync(metadata));
+  const bytes = readFileSync("apps/vscode/resources/host-workflows/afx-blueprint/SKILL.md");
+  assert.deepEqual(provenance(record, bytes, bytes, "v3.0.0"), {
+    ...record,
+    publication: "v3.0.0",
+  });
+  assert.throws(() => provenance(record, bytes, Buffer.from("changed"), "v3.0.0"));
+  assert.throws(() => provenance({ ...record, sha256: "incorrect" }, bytes, bytes, "v3.0.0"));
 });

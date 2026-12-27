@@ -5,6 +5,7 @@ import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
 import { readZipEntries } from "../legal/third-party-notices.mjs";
+import { hostDir, metadata, provenance } from "./blueprint.mjs";
 import { git, stable } from "./plan.mjs";
 
 export const manifest = JSON.parse(readFileSync("apps/vscode/package.json"));
@@ -45,6 +46,17 @@ export function inspect(entries) {
       .includes("[" + pkg.version + "]"),
   );
   const dir = "resources/skills/agenticflowx/";
+  const record = JSON.parse(entries.get("extension/" + hostDir + "source.json"));
+  assert.deepEqual(record, JSON.parse(readFileSync(metadata)));
+  assert.deepEqual(
+    record,
+    provenance(
+      record,
+      entries.get("extension/" + hostDir + "SKILL.md"),
+      entries.get("extension/" + dir + "afx-blueprint/SKILL.md"),
+      pkg.afxSkillsPin,
+    ),
+  );
   const skills = git("ls-files", "apps/vscode/" + dir)
     .split("\n")
     .map((f) => f.slice("apps/vscode/".length));
