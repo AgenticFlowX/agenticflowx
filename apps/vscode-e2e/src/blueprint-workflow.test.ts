@@ -88,7 +88,7 @@ suite("AFX Blueprint — Explore workflow", () => {
       await vscode.commands.executeCommand("afx.detachBlueprint");
       await api.blueprintAction("discard");
       await vscode.commands.executeCommand("workbench.action.closeAllEditors");
-      await rm(parent, { recursive: true, force: true });
+      await rm(parent, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
       await vscode.commands.executeCommand("afx.setMode", "code");
     }
   });

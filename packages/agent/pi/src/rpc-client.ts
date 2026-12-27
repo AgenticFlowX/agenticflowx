@@ -133,6 +133,7 @@ export function createPiClient(options: PiClientOptions = {}): PiClient {
 
   function writeLine(line: string): void {
     if (!proc) throw new Error("PiClient not started");
+    if (!isRunning() || !proc.stdin.writable) throw new Error("Pi input closed");
     proc.stdin.write(line + "\n");
   }
 
@@ -221,6 +222,13 @@ export function createPiClient(options: PiClientOptions = {}): PiClient {
       }
 
       proc = child;
+
+      // A status request can race shutdown. EPIPE is emitted by stdin, not the child.
+      child.stdin.on("error", (err) => {
+        if (proc !== child) return;
+        failPending(err);
+        if (isRunning()) child.kill();
+      });
 
       child.stdout.on("data", (chunk: Buffer | string) => handleStdout(chunk));
       child.stderr.on("data", (chunk: Buffer | string) => {
