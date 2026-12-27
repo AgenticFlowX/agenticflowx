@@ -2,6 +2,18 @@
 
 <!-- markdownlint-disable MD024 -->
 
+## [2.9.0] - 2026-12-27
+
+### Added
+
+- Bundle the core skills from [AFX v2.9.1](https://github.com/AgenticFlowX/afx/releases/tag/v2.9.1). The QA pack remains optional.
+- Sprint, Spec and Dash can now suggest a live walkthrough or a focused UI review from the current task. With the QA pack installed, hand the scenario to `afx-agent-led-demo` or `afx-ui-acceptance`.
+- Check, Next and Task keep unresolved visual findings visible alongside functional results.
+
+### Fixed
+
+- When Pi closes its input during a status check, AFX now rejects pending requests without interrupting extension activation.
+
 ## [2.8.0] - 2026-12-26
 
 ### Added

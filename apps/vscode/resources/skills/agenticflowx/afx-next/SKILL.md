@@ -97,12 +97,12 @@ Since this is a read-only advisor skill, no files are modified. However, after e
    - **IDE:** Infer feature from the active file path (e.g., `docs/specs/user-auth/tasks.md` → `user-auth`, or `docs/specs/user-auth/user-auth.md` → `user-auth` for sprint-format). If code is selected, use it as additional input context for the analysis.
    - **CLI:** Infer from explicit arguments first, then cwd or branch name (`feat/user-auth` → `user-auth`), then conversation history.
    - **Fallback:** Analyse all features if no context can be inferred — `/afx-next` is valid without a feature scope.
-3. **Format detection**: check whether the feature uses **sprint format** (`<feature>.md` present with `type: SPRINT`) or **standard 4-file format** (`spec.md`, `design.md`, `tasks.md`). Sprint-format features route suggestions through `/afx-sprint` subcommands; 4-file features use `/afx-spec`, `/afx-design`, `/afx-task`. A feature with neither is untouched — suggest `/afx-scaffold spec` or `/afx-sprint new`.
+3. **Format detection**: check whether the feature uses **sprint format** (`<feature>.md` present with `type: SPRINT`) or **standard 4-file format** (`spec.md`, `design.md`, `tasks.md`). Sprint-format features route suggestions through `/afx-sprint` subcommands; 4-file features use `/afx-spec`, `/afx-design`, `/afx-task`. For a single file with `type: DASH`, use `/afx-dash` and its Purpose and tasks. A feature with none of these is untouched — suggest `/afx-scaffold spec` or `/afx-sprint new`.
 4. **Trailing parameters (`[...context]`):** Treat extra words as focus constraints (e.g., `/afx-next user-auth` scopes the analysis to that feature only).
 
 ### Analysis Logic
 
-You must perform a deep context scan to determine the user's state. Follow this priority logic:
+Use existing evidence to determine the user's state. Respect gates first. For a user-facing journey read `../afx-help/references/product-quality.md` before choosing a generic Git or task suggestion. Prioritise unresolved defects and missing rendered review. Once verified, suggest the current walkthrough or preparation of a missing one at a meaningful handoff. Keep this advisory. Never run a demo, start checks or create a story here. Otherwise follow this priority logic:
 
 1.  **Check Plan Mode / Gates**:
     - Is `<system-reminder>Plan mode is active</system-reminder>` present?
@@ -129,7 +129,7 @@ You must perform a deep context scan to determine the user's state. Follow this 
       - **Suggestion**: `/afx-task code` (Start/Resume implementation)
 
 5.  **Check recent completion**:
-    - Did the last session end with "Completed"?
+    - Did the last session end with "Completed" without current verification evidence?
       - **Situation**: Task done, need verification.
       - **Suggestion**: `/afx-task verify <task-id>` (Verify against spec)
 

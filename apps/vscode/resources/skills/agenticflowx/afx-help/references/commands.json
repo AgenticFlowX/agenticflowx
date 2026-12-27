@@ -114,9 +114,10 @@
         "refine",
         "code",
         "verify",
-        "graduate"
+        "graduate",
+        "demo"
       ],
-      "argumentHint": "new | refine | code | verify | graduate",
+      "argumentHint": "new | refine | code | verify | graduate | demo",
       "mutationClass": "docs-write",
       "contextProfile": "targeted",
       "owner": "@rix",
@@ -355,9 +356,10 @@
         "discuss",
         "validate",
         "review",
-        "approve"
+        "approve",
+        "demo"
       ],
-      "argumentHint": "create | refine | discuss | validate | review | approve",
+      "argumentHint": "create | refine | discuss | validate | review | approve | demo",
       "mutationClass": "docs-write",
       "contextProfile": "targeted",
       "owner": "@rix",
@@ -380,9 +382,10 @@
         "task",
         "code",
         "verify",
-        "graduate"
+        "graduate",
+        "demo"
       ],
-      "argumentHint": "new | refine | spec | design | task | code | verify | graduate",
+      "argumentHint": "new | refine | spec | design | task | code | verify | graduate | demo",
       "mutationClass": "docs-write",
       "contextProfile": "full",
       "owner": "@rix",

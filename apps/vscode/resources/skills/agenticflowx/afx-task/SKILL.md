@@ -26,6 +26,10 @@ Usage cheat sheet, the Display Rule, SDD Vocabulary (CANONICAL), Documentation P
 
 If neither file exists, use defaults.
 
+## User-facing handoffs
+
+Use `../afx-help/references/product-quality.md` for a user-facing milestone. During planning, include observable UI criteria. During verification, surface missing proof. Only after required checks and completion, prefer a useful walkthrough over a generic next-task suggestion. Keep status and review requests read-only.
+
 ## Context Resolution
 
 When task ID alone is provided (e.g., `7.1`), resolve its task artifact in this order:

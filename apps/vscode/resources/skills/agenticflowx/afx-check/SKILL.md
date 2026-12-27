@@ -17,6 +17,8 @@ Quality verification and compliance checking for AgenticFlowX. `/afx-check` is a
 
 When `AFX_BLUEPRINT_CONTEXT_JSON` is supplied, first load `../afx-help/references/blueprint-context.md`. Resolve artifacts, verification and navigation against its explicit artifact/code roots. An unavailable or mismatched Blueprint blocks affected operations; do not scaffold into the code checkout as fallback. Without that context, retain the ordinary in-repository workflow.
 
+For UI coverage, use `../afx-help/references/product-quality.md` to identify the smallest missing check. Stay read-only. Inspect available evidence for design fidelity, mobile usability, accessibility and functional readback separately. Flag missing rendered review, unverified screenshots and stale builds. Do not launch a browser or grant acceptance during this read-only check.
+
 ## Configuration
 
 **Read config** using two-tier resolution: `.afx/.afx.yaml` (managed defaults) + `.afx.yaml` (user overrides).
