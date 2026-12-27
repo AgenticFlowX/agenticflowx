@@ -19,7 +19,7 @@ Do not auto-write `tasks.md` during `plan`. Before persisting:
 
 ## Next command examples
 
-Offer one useful next action. Suggest completion only once every required Agent gate passes.
+Offer one useful next action. Suggest completion only once every required Agent gate passes. For a completed user journey use the product quality guidance in the parent skill before falling back to the next task.
 
 | Context                     | Suggested Next Command                          |
 | --------------------------- | ----------------------------------------------- |

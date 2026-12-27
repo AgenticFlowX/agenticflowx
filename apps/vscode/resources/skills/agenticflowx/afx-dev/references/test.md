@@ -12,6 +12,10 @@ Generate or run tests based on spec requirements.
 
 - **Scope**: $ARGUMENTS
 
+### UI journeys
+
+For authorised interactive work, inspect the rendered view before acting and after meaningful changes. Compare required icons and copy to the source. Check narrow controls, focus, feedback and recovery. Report actual behaviour separately from visual and usability observations. Use the optional `/afx-ui-acceptance` skill if present. For generation-only requests, include those expectations in the plan without launching a browser.
+
 ### Process
 
 1. **Identify Requirements**: Read `spec.md` and `design.md` for the scope.

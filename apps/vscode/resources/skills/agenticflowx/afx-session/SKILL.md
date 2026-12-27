@@ -30,6 +30,10 @@ Capture important discussions with AI agents across multiple windows and topics.
 
 When `AFX_BLUEPRINT_CONTEXT_JSON` is supplied, first load `../afx-help/references/blueprint-context.md`. Resolve artifacts, verification and navigation against its explicit artifact/code roots. An unavailable or mismatched Blueprint blocks affected operations; do not scaffold into the code checkout as fallback. Without that context, retain the ordinary in-repository workflow.
 
+## Resuming a visible journey
+
+When an existing handoff identifies an interrupted demo or pending UI review, use `../afx-help/references/product-quality.md` to recommend one safe continuation. Preserve known gaps. Do not infer the active product, reuse credentials, launch a browser or claim completion from a checkpoint.
+
 ## Configuration
 
 **Read config** using two-tier resolution: `.afx/.afx.yaml` (managed defaults) + `.afx.yaml` (user overrides). If neither file exists, use defaults.
