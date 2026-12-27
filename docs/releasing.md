@@ -13,6 +13,12 @@ Set the repository variable `AFX_AUTO_RELEASE` to `enabled` to authorise publica
 
 Use **Publish extension → preview** to inspect the plan or **rehearse** to dispatch the checks and test a package on current main without publishing. A rehearsal package cannot replace a tagged release. Scheduled runs can be delayed. The repositories do not share credentials.
 
+### Check a pending AFX update
+
+Open the **plan** job in a hosted preview. Compare `core` and `sha` with the published AFX tag and commit. A version in `pin` identifies the core to bundle, while `tag` is the proposed extension release. If `pin` is `unchanged` and `tag` is `null`, there is nothing to publish.
+
+The local planner reads extension history only. If a preview shows a pending pin, check for an active **Publish extension** run before intervening. The next scheduled run or merge to main will check the upstream release again. Leave the version and vendored skills to the publisher.
+
 ## Manual fallback
 
 Pause automatic releases first. Use a clean worktree with full history, Node 22, the pinned pnpm and an authenticated GitHub CLI.
