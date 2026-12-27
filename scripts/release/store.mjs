@@ -19,22 +19,25 @@ export function command(store, path) {
 export async function deliver({ probe, submit, wait, live }) {
   const status = await probe();
   if (status === "verified") return "already verified";
-  assert.equal(status, "missing");
-  if (!live) return "would publish";
-  await submit();
-  for (let i = 0; i < 12; i++) {
+  assert(["missing", "processing"].includes(status));
+  if (!live) return status === "missing" ? "would publish" : "processing";
+  if (status === "missing") await submit();
+  for (let i = 0; i < 26; i++) {
     await wait(Math.min(60, 5 * (i + 1)) * 1000);
-    if ((await probe()) === "verified") return "verified";
+    const observed = await probe();
+    if (observed === "verified") return "verified";
+    assert(["missing", "processing"].includes(observed));
   }
   throw Error("Processing or unknown. Check the publisher dashboard before retrying.");
 }
 
-async function check(store, previous, sha256) {
+export async function check(store, previous, sha256, fetch = globalThis.fetch) {
   const open = store === "open-vsx";
   const base = "https://open-vsx.org/api/agenticflowx/agenticflowx/";
   const ms = "https://marketplace.visualstudio.com/";
-  const get = async (url) => {
-    const r = await globalThis.fetch(url, { signal: globalThis.AbortSignal.timeout(60000) });
+  const get = async (url, allowMissing = false) => {
+    const r = await fetch(url, { signal: globalThis.AbortSignal.timeout(60000) });
+    if (allowMissing && r.status === 404) return null;
     assert(r.ok, "Registry response " + r.status);
     return r;
   };
@@ -47,21 +50,24 @@ async function check(store, previous, sha256) {
     const html = await (await get(ms + "items?itemName=AgenticFlowX.agenticflowx")).text();
     version = html.match(/"VersionValue":"([^"]+)"/)?.[1];
   }
-  if (version === previous) return "missing";
-  assert.equal(version, manifest.version, "Conflicting or unreadable listing");
+  const listed = version === manifest.version;
+  assert(listed || version === previous, "Conflicting or unreadable listing");
+  // A versioned download can be available minutes before the latest listing changes.
   const url = open
-    ? base + version + "/file/agenticflowx." + file
+    ? base + manifest.version + "/file/agenticflowx." + file
     : ms +
       "_apis/public/gallery/publishers/agenticflowx/vsextensions/agenticflowx/" +
-      version +
+      manifest.version +
       "/vspackage";
-  const bytes = Buffer.from(await (await get(url)).arrayBuffer());
+  const response = await get(url, true);
+  if (!response) return listed ? "processing" : "missing";
+  const bytes = Buffer.from(await response.arrayBuffer());
   assert.equal(
     digest(bytes[0] === 31 && bytes[1] === 139 ? gunzipSync(bytes) : bytes),
     sha256,
     "Store checksum mismatch",
   );
-  return "verified";
+  return listed ? "verified" : "processing";
 }
 async function run() {
   const { sha256 } = verify();

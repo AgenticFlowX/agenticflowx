@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { setTimeout as delay } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 
 import { api, gh, main, repo } from "./gate.mjs";
@@ -20,7 +21,16 @@ export function reconcile(assets, published, read, local) {
   if (published) assert.equal(missing.size, 0);
   return [...missing];
 }
-function publish() {
+// GitHub can acknowledge draft creation before the release list reflects it.
+export async function waitForDraft(find, wait = delay) {
+  for (const ms of [0, 1000, 2000, 4000, 8000, 15000]) {
+    if (ms) await wait(ms);
+    const draft = find();
+    if (draft) return draft;
+  }
+  throw Error("Draft creation acknowledged but not visible. Check GitHub before resuming.");
+}
+async function publish() {
   const { source } = verify();
   assert.equal(source, main());
   const ref = "refs/tags/" + tag;
@@ -62,7 +72,7 @@ function publish() {
       "--notes",
       notes,
     );
-    release = find();
+    release = await waitForDraft(find);
   }
   assert(release && !release.prerelease && release.target_commitish === source);
   const compare = (r) =>
@@ -87,4 +97,4 @@ function publish() {
   if (release.draft) gh("release", "edit", tag, "--draft=false", "--latest");
   assert.equal(api("releases/tags/" + tag).draft, false);
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) publish();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await publish();

@@ -6,10 +6,10 @@ import test from "node:test";
 
 import { metadata, provenance } from "./blueprint.mjs";
 import { checkJobs, repo, validatePR, validateSquash } from "./gate.mjs";
-import { reconcile } from "./github.mjs";
-import { file, names, tag, verifyInventory } from "./package.mjs";
+import { reconcile, waitForDraft } from "./github.mjs";
+import { digest, file, manifest, names, tag, verifyInventory } from "./package.mjs";
 import { propose } from "./propose.mjs";
-import { command, deliver } from "./store.mjs";
+import { check, command, deliver } from "./store.mjs";
 
 test("accept only the empty checkout placeholder alongside release files", (t) => {
   const dir = mkdtempSync(join(tmpdir(), "release-"));
@@ -54,6 +54,27 @@ test("reject stale, untrusted and unrelated merges or missing gates", () => {
   assert.throws(() => checkJobs([], ["CodeQL"]));
 });
 
+test("read back a delayed draft without repeating creation", async () => {
+  const draft = { id: 42 };
+  const states = [undefined, undefined, draft];
+  const pauses = [];
+  assert.equal(
+    await waitForDraft(
+      () => states.shift(),
+      (ms) => pauses.push(ms),
+    ),
+    draft,
+  );
+  assert.deepEqual(pauses, [1000, 2000]);
+  await assert.rejects(
+    waitForDraft(
+      () => undefined,
+      async () => {},
+    ),
+    /not visible/,
+  );
+});
+
 test("resume only missing draft uploads, stop on conflicts", () => {
   const bytes = (n) => Buffer.from(n);
   const assets = names.map((name) => ({ name, state: "uploaded" }));
@@ -65,6 +86,45 @@ test("resume only missing draft uploads, stop on conflicts", () => {
   assert.throws(() => reconcile([], true, () => {}, bytes));
   assert.throws(() => reconcile(assets, true, () => bytes("corrupt"), bytes));
   assert.throws(() => reconcile([...assets, ...assets], false, (a) => bytes(a.name), bytes));
+});
+
+test("a delayed listing or download never triggers a duplicate upload", async () => {
+  for (const store of ["open-vsx", "visual-studio-marketplace"]) {
+    const bytes = Buffer.from("verified package");
+    const previous = "1.0.0";
+    let version = previous;
+    let status = 404;
+    const fetch = async (url) => {
+      if (url.endsWith("latest") || url.includes("items?"))
+        return globalThis.Response.json({
+          namespace: "agenticflowx",
+          name: "agenticflowx",
+          version,
+          VersionValue: version,
+        });
+      assert(url.includes("/" + manifest.version + "/"));
+      return new globalThis.Response(bytes, { status });
+    };
+    const probe = () => check(store, previous, digest(bytes), fetch);
+    assert.equal(await probe(), "missing");
+    status = 429;
+    await assert.rejects(probe(), /429/);
+    status = 200;
+    await assert.rejects(check(store, previous, "wrong", fetch), /checksum/);
+    assert.equal(await probe(), "processing");
+    let waits = 0;
+    const result = await deliver({
+      probe,
+      live: true,
+      submit: () => assert.fail("already submitted"),
+      wait: () => {
+        if (++waits === 14) version = manifest.version;
+      },
+    });
+    assert.equal(result, "verified");
+    status = 404;
+    assert.equal(await probe(), "processing");
+  }
 });
 
 test("one submission, no writes on dry run, ambiguity or verified destination", async () => {
