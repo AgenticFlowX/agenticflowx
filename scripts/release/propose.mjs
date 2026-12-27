@@ -30,7 +30,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   assert.equal(api("commits/" + branch).sha, head);
   const { previous, next } = preview(base);
   const pin = manifest.afxSkillsPin;
-  assert.equal(extensionVersion({ previous, next }, pin), tag);
+  const before = JSON.parse(git("show", base + ":apps/vscode/package.json"));
+  assert.equal(
+    extensionVersion({ previous, next }, before.afxSkillsPin === pin ? undefined : pin),
+    tag,
+  );
   const body = [
     "Update the extension from " + previous + " to " + tag + " on " + base + ".",
     "Bundle core skills from [AFX " +
