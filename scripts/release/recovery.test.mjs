@@ -4,6 +4,7 @@ import test from "node:test";
 import { checkJobs, repo, validatePR } from "./gate.mjs";
 import { reconcile } from "./github.mjs";
 import { file, names, tag } from "./package.mjs";
+import { propose } from "./propose.mjs";
 import { command, deliver } from "./store.mjs";
 
 test("reject stale, untrusted and unrelated merges or missing gates", () => {
@@ -62,4 +63,20 @@ test("one submission, no writes on dry run, ambiguity or verified destination", 
     assert.equal(writes, 2);
   }
   assert.throws(() => command("unregistered", file));
+});
+
+test("a repeated proposal returns the same PR and rejects stale heads", () => {
+  const pulls = [];
+  const create = () => {
+    pulls.push({
+      head: { ref: "release/" + tag, sha: "tested", repo: { full_name: repo } },
+      title: "chore(release): " + tag,
+      html_url: "pr",
+    });
+    return "pr";
+  };
+  assert.equal(propose(pulls, "tested", create), "pr");
+  assert.equal(propose(pulls, "tested", create), "pr");
+  assert.equal(pulls.length, 1);
+  assert.throws(() => propose(pulls, "stale", create));
 });

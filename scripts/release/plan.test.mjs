@@ -1,4 +1,8 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import test from "node:test";
 
 import { plan, stable } from "./plan.mjs";
@@ -16,4 +20,41 @@ test("highest eligible change wins once", () => {
   assert.equal(next("fix: revert regression"), "v2.8.1");
   assert.throws(() => plan("v2.9.0", "2.8.0", []));
   for (const tag of ["v2.8.0-beta", "wrong", "v02.8.0"]) assert.equal(stable.test(tag), false);
+});
+
+test("preview ignores unreachable tags, leaves history unchanged and rejects metadata drift", () => {
+  const script = resolve("scripts/release/plan.mjs");
+  for (const path of ["skills.json", "apps/vscode/package.json"]) {
+    const cwd = mkdtempSync(join(tmpdir(), "release-test-"));
+    const run = (...args) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
+    const read = () =>
+      JSON.parse(
+        execFileSync(process.execPath, [script], { cwd, stdio: ["ignore", "pipe", "pipe"] }),
+      );
+    try {
+      run("init", "-q", "-b", "main");
+      run("config", "user.name", "Fixture");
+      run("config", "user.email", "fixture@example.invalid");
+      mkdirSync(join(cwd, "apps/vscode"), { recursive: true });
+      writeFileSync(join(cwd, path), '{"version":"2.8.0"}');
+      run("add", path);
+      run("commit", "-qm", "initial");
+      run("tag", "v2.8.0");
+      run("switch", "-qc", "unrelated");
+      run("commit", "-qm", "feat!: incompatible", "--allow-empty");
+      run("tag", "v8.0.0");
+      run("switch", "-q", "main");
+      run("tag", "v3.0.0-rc.1");
+      run("commit", "-qm", "fix: focus", "--allow-empty");
+      const refs = run("show-ref");
+      assert.equal(read().next, "v2.8.1");
+      assert.equal(run("status", "--porcelain"), "");
+      assert.equal(run("show-ref"), refs);
+      writeFileSync(join(cwd, path), '{"version":"2.9.0"}');
+      run("commit", "-qam", "chore: drift");
+      assert.throws(read);
+    } finally {
+      rmSync(cwd, { recursive: true, force: true });
+    }
+  }
 });
