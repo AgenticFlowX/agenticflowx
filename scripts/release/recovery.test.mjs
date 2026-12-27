@@ -1,13 +1,34 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import test from "node:test";
 
 import { metadata, provenance } from "./blueprint.mjs";
 import { checkJobs, repo, validatePR, validateSquash } from "./gate.mjs";
 import { reconcile } from "./github.mjs";
-import { file, names, tag } from "./package.mjs";
+import { file, names, tag, verifyInventory } from "./package.mjs";
 import { propose } from "./propose.mjs";
 import { command, deliver } from "./store.mjs";
+
+test("accept only the empty checkout placeholder alongside release files", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "release-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const add = (name, data = "") => writeFileSync(join(dir, name), data);
+  add(file);
+  verifyInventory(dir, true);
+  add(".gitkeep");
+  verifyInventory(dir, true);
+  assert.throws(() => verifyInventory(dir, false));
+  for (const name of names) add(name);
+  verifyInventory(dir, false);
+  assert.throws(() => verifyInventory(dir, true));
+  add(".gitkeep", "unexpected");
+  assert.throws(() => verifyInventory(dir, false));
+  add(".gitkeep");
+  add(".other");
+  assert.throws(() => verifyInventory(dir, false));
+});
 
 test("reject stale, untrusted and unrelated merges or missing gates", () => {
   const pr = {
