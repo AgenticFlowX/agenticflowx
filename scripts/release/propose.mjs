@@ -5,7 +5,7 @@ import { pathToFileURL } from "node:url";
 
 import { api, gh, main, repo } from "./gate.mjs";
 import { manifest, tag } from "./package.mjs";
-import { git, preview } from "./plan.mjs";
+import { extensionVersion, git, preview } from "./plan.mjs";
 
 export function propose(pulls, head, create) {
   const open = pulls.filter(
@@ -30,7 +30,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   assert.equal(api("commits/" + branch).sha, head);
   const { previous, next } = preview(base);
   const pin = manifest.afxSkillsPin;
-  assert.equal(next ?? pin, tag);
+  assert.equal(extensionVersion({ previous, next }, pin), tag);
   const body = [
     "Update the extension from " + previous + " to " + tag + " on " + base + ".",
     "Bundle core skills from [AFX " +

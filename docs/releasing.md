@@ -5,9 +5,9 @@ Use a clean worktree with full history, Node 22, the pinned pnpm and an authenti
 ## Review the proposal
 
 1. Run `node scripts/release/plan.mjs` from current main. Inspect the winning change and ignored titles. A maintenance-only range has no release unless you explicitly select a new core pin.
-2. Create `release/vX.Y.Z` at that revision. Run `node scripts/release/prepare.mjs` on it. To adopt a published core release, pass its tag as the argument. Clear any development override of `AFX_REF` first.
+2. Create `release/vX.Y.Z` at that revision. Run `node scripts/release/prepare.mjs` on it. To adopt a published core release, pass its tag as the argument. A new minor series starts at patch zero even if the pinned core has already shipped a patch. Clear any development override of `AFX_REF` first.
 3. Review the root changelog and the version, pin and generated skills under `apps/vscode`. Keep QA optional. Run the release tests and the usual verification hooks. Push the branch and run `node scripts/release/propose.mjs` to open or locate one PR titled `chore(release): vX.Y.Z`. Update the same PR for corrections.
-4. A maintainer checks the diff and squash merges the single release commit. Wait for Code QA and CodeQL on that exact main revision. Replan if main advances.
+4. A maintainer checks the diff and squash merges the reviewed proposal. For a correction after main advances, merge the tested main into the proposal as its final parent and review the entire resulting diff again. Wait for Code QA and CodeQL on that exact main revision. Replan if main advances.
 
 ## Build and promote
 

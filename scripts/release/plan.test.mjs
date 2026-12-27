@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import test from "node:test";
 
-import { plan, stable } from "./plan.mjs";
+import { extensionVersion, plan, stable } from "./plan.mjs";
 
 test("highest eligible change wins once", () => {
   const next = (...msgs) => plan("v2.8.0", "2.8.0", msgs).next;
@@ -57,4 +57,14 @@ test("preview ignores unreachable tags, leaves history unchanged and rejects met
       rmSync(cwd, { recursive: true, force: true });
     }
   }
+});
+
+test("an upstream patch does not skip the extension's first minor release", () => {
+  const plan = { previous: "v2.8.0", next: null };
+  assert.equal(extensionVersion(plan, "v2.9.1"), "v2.9.0");
+  assert.equal(extensionVersion(plan, "v2.8.3"), "v2.8.1");
+  assert.equal(extensionVersion({ ...plan, next: "v2.8.1" }, "v2.9.1"), "v2.8.1");
+  assert.equal(extensionVersion(plan), null);
+  assert.throws(() => extensionVersion(plan, "v2.7.0"));
+  assert.throws(() => extensionVersion(plan, "v3.0.0"));
 });
