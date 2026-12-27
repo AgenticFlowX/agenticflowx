@@ -70,6 +70,7 @@
     "-release": "RELEASE ────────────────────────────────────────",
     "release:prepare": "node scripts/release/prepare.mjs",
     "release:propose": "node scripts/release/propose.mjs",
+    "release:smoke": "node apps/vscode-e2e/release-smoke.mjs",
     "changelog": "changelogen --dry --noAuthors",
     "-util": "UTIL ───────────────────────────────────────────",
     "clean": "turbo clean && rm -rf node_modules",

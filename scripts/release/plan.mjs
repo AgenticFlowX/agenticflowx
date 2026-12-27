@@ -14,7 +14,7 @@ export function plan(previous, recorded, commits) {
     ignored = [];
   let bump = 0;
   for (const message of commits) {
-    const title = message.split("\n")[0];
+    const title = message.replace(/^Merge pull request #\d+ from [^\n]+\n\n/, "").split("\n")[0];
     const header = /^(\w+)(?:\([^)]+\))?(!)?: (.+)$/.exec(title);
     if (!header || /^chore\(release\): v/.test(title)) {
       ignored.push(title);

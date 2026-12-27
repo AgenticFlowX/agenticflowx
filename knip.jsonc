@@ -17,10 +17,10 @@
       "ignoreDependencies": ["tailwindcss", "react-resizable-panels"],
     },
     "apps/vscode-e2e": {
-      "entry": [".vscode-test.mjs", "src/**/*.test.ts"],
+      "entry": [".vscode-test.mjs", "src/**/*.test.ts", "src/release-probe.ts"],
       // This ignores only the imported module named `vscode`, not the apps/vscode workspace.
       // The module is provided by the VS Code extension host during @vscode/test-electron runs.
-      "ignoreDependencies": ["@vscode/test-electron", "vscode"],
+      "ignoreDependencies": ["vscode"],
     },
     "packages/ui": {
       "ignoreDependencies": [],

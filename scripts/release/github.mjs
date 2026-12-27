@@ -5,6 +5,8 @@ import { readFileSync } from "node:fs";
 import { setTimeout as delay } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 
+import { releasedTree } from "./automatic.mjs";
+import { advance } from "./driver.mjs";
 import { api, gh, main, repo } from "./gate.mjs";
 import { names, tag, verify } from "./package.mjs";
 import { git } from "./plan.mjs";
@@ -31,7 +33,13 @@ export async function waitForDraft(find, wait = delay) {
   throw Error("Draft creation acknowledged but not visible. Check GitHub before resuming.");
 }
 async function publish() {
-  const { source } = verify();
+  const { source, pin, upstream } = verify();
+  if (process.env.AUTOMATIC === "true") {
+    const released = releasedTree(pin);
+    assert.equal(released.sha, upstream);
+    assert.equal(released.tree, git("rev-parse", "HEAD:apps/vscode/resources/skills/agenticflowx"));
+    advance(repo, tag);
+  }
   assert.equal(source, main());
   const ref = "refs/tags/" + tag;
   const remote = () => git("ls-remote", "origin", ref, ref + "^{}");

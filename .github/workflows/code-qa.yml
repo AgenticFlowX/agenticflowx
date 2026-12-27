@@ -13,6 +13,7 @@
 name: code-qa
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
   pull_request:
@@ -99,7 +100,7 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           skip_step: build
       - name: Enforce bundle-size budgets on main
-        if: github.event_name == 'push'
+        if: github.event_name != 'pull_request'
         run: pnpm exec size-limit
 
   e2e-webview:
