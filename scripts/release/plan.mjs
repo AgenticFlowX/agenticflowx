@@ -84,13 +84,15 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
 
 // A first release in a new minor series starts at patch zero even if core has a hotfix.
 export function extensionVersion({ previous, next }, pin) {
-  if (next || !pin) return next;
+  if (!pin) return next;
   if (!stable.test(pin) || !stable.test(previous)) throw Error("Invalid pin history");
   const [major, minor, patch] = previous.slice(1).split(".").map(Number);
   const [pinMajor, pinMinor] = pin.slice(1).split(".").map(Number);
   if (pinMajor !== major || pinMinor < minor)
     throw Error("Review incompatible core update separately");
-  return pinMinor > minor
-    ? "v" + major + "." + pinMinor + ".0"
-    : "v" + major + "." + minor + "." + (patch + 1);
+  const patchVersion = "v" + major + "." + minor + "." + (patch + 1);
+  // A maintenance fix must not downgrade an explicitly reviewed minor core upgrade.
+  if (pinMinor > minor && (!next || next === patchVersion))
+    return "v" + major + "." + pinMinor + ".0";
+  return next ?? patchVersion;
 }

@@ -63,7 +63,9 @@ test("an upstream patch does not skip the extension's first minor release", () =
   const plan = { previous: "v2.8.0", next: null };
   assert.equal(extensionVersion(plan, "v2.9.1"), "v2.9.0");
   assert.equal(extensionVersion(plan, "v2.8.3"), "v2.8.1");
-  assert.equal(extensionVersion({ ...plan, next: "v2.8.1" }, "v2.9.1"), "v2.8.1");
+  assert.equal(extensionVersion({ ...plan, next: "v2.8.1" }, "v2.9.1"), "v2.9.0");
+  assert.equal(extensionVersion({ ...plan, next: "v2.8.1" }), "v2.8.1");
+  assert.equal(extensionVersion({ ...plan, next: "v3.0.0" }, "v2.9.1"), "v3.0.0");
   assert.equal(extensionVersion(plan), null);
   assert.throws(() => extensionVersion(plan, "v2.7.0"));
   assert.throws(() => extensionVersion(plan, "v3.0.0"));
