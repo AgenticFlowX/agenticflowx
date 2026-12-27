@@ -86,6 +86,10 @@ test("a repeated proposal returns the same PR and rejects stale heads", () => {
 test("squash must preserve the release tree and parent", () => {
   const candidate = { parents: [{ sha: "base" }], tree: { sha: "tree" }, sha: "head" };
   assert.equal(validateSquash(candidate, "base", "tree"), "head");
+  const correction = { ...candidate, parents: [{ sha: "proposal" }, { sha: "base" }] };
+  assert.equal(validateSquash(correction, "base", "tree"), "head");
+  assert.throws(() => validateSquash(correction, "base", "changed"));
+  assert.throws(() => validateSquash(correction, "newer", "tree"));
   assert.throws(() => validateSquash(candidate, "base", "drift"));
   assert.throws(() => validateSquash(candidate, "advanced", "tree"));
   assert.throws(() => validateSquash({ ...candidate, parents: [] }, "base", "tree"));

@@ -81,3 +81,16 @@ export function preview(ref = "HEAD") {
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
   console.log(JSON.stringify(preview(), null, 2));
+
+// A first release in a new minor series starts at patch zero even if core has a hotfix.
+export function extensionVersion({ previous, next }, pin) {
+  if (next || !pin) return next;
+  if (!stable.test(pin) || !stable.test(previous)) throw Error("Invalid pin history");
+  const [major, minor, patch] = previous.slice(1).split(".").map(Number);
+  const [pinMajor, pinMinor] = pin.slice(1).split(".").map(Number);
+  if (pinMajor !== major || pinMinor < minor)
+    throw Error("Review incompatible core update separately");
+  return pinMinor > minor
+    ? "v" + major + "." + pinMinor + ".0"
+    : "v" + major + "." + minor + "." + (patch + 1);
+}
