@@ -1008,6 +1008,7 @@
     "@types/node": "^25.9.9",
     "@vitest/coverage-v8": "^4.1.12",
     "@vscode/vsce": "^4.1.1",
+    "ovsx": "1.5.0",
     "ajv": "8.20.0",
     "ajv-formats": "3.0.1",
     "esbuild": "^0.28.2",

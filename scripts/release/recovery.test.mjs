@@ -1,0 +1,65 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import { checkJobs, repo, validatePR } from "./gate.mjs";
+import { reconcile } from "./github.mjs";
+import { file, names, tag } from "./package.mjs";
+import { command, deliver } from "./store.mjs";
+
+test("reject stale, untrusted and unrelated merges or missing gates", () => {
+  const pr = {
+    title: "chore(release): " + tag,
+    merged: true,
+    merge_commit_sha: "sha",
+    base: { repo: { full_name: repo }, ref: "main", sha: "base" },
+    head: { ref: "release/" + tag, repo: { full_name: repo }, sha: "head" },
+  };
+  const check = (p, extra = []) =>
+    validatePR(p, "sha", "base", "head", ["apps/vscode/package.json", "CHANGELOG.md", ...extra]);
+  check(pr);
+  for (const changes of [
+    { merged: false },
+    { merge_commit_sha: "other" },
+    { head: { ...pr.head, repo: { full_name: "fork" } } },
+    { title: "feature" },
+  ])
+    assert.throws(() => check({ ...pr, ...changes }));
+  assert.throws(() => check(pr, [".github/workflows/publish-stores.yml"]));
+  for (const conclusion of ["skipped", "failure", null])
+    assert.throws(() => checkJobs([{ name: "host", conclusion }], ["host"]));
+  assert.throws(() => checkJobs([], ["CodeQL"]));
+});
+
+test("resume only missing draft uploads, stop on conflicts", () => {
+  const bytes = (n) => Buffer.from(n);
+  const assets = names.map((name) => ({ name, state: "uploaded" }));
+  for (let i = 0; i <= names.length; i++)
+    assert.deepEqual(
+      reconcile(assets.slice(0, i), false, (a) => bytes(a.name), bytes),
+      names.slice(i),
+    );
+  assert.throws(() => reconcile([], true, () => {}, bytes));
+  assert.throws(() => reconcile(assets, true, () => bytes("corrupt"), bytes));
+  assert.throws(() => reconcile([...assets, ...assets], false, (a) => bytes(a.name), bytes));
+});
+
+test("one submission, no writes on dry run, ambiguity or verified destination", async () => {
+  for (const store of ["open-vsx", "visual-studio-marketplace"]) {
+    assert(command(store, file).includes(file));
+    let writes = 0;
+    const run = (probe, live = true) =>
+      deliver({ probe, submit: () => writes++, wait: async () => {}, live });
+    await run(() => "missing", false);
+    await assert.rejects(run(() => "unknown"));
+    await run(() => "verified");
+    assert.equal(writes, 0);
+    await assert.rejects(run(() => "missing"));
+    assert.equal(writes, 1);
+    await run(() => "verified");
+    assert.equal(writes, 1);
+    let n = 0;
+    assert.equal(await run(() => (++n < 4 ? "missing" : "verified")), "verified");
+    assert.equal(writes, 2);
+  }
+  assert.throws(() => command("unregistered", file));
+});

@@ -1,0 +1,24 @@
+# Release the extension
+
+Use a clean worktree with full history, Node 22, the pinned pnpm and an authenticated GitHub CLI. The root workspace version is independent of the extension.
+
+## Review the proposal
+
+1. Run `node scripts/release/plan.mjs` from current main. Inspect the winning change and ignored titles. A maintenance-only range has no release unless you explicitly select a new core pin.
+2. Create `release/vX.Y.Z` at that revision. Run `node scripts/release/prepare.mjs` on it. To adopt a published core release, pass its tag as the argument. Clear any development override of `AFX_REF` first.
+3. Review the root changelog and the version, pin and generated skills under `apps/vscode`. Keep QA optional. Run the release tests and the usual verification hooks. Push the branch and open one PR titled `chore(release): vX.Y.Z`. Update the same PR for corrections.
+4. A maintainer checks the diff and merges using a merge commit. Wait for Code QA and CodeQL on that exact main revision. Replan if main advances.
+
+## Build and promote
+
+Use **Actions → Publish extension** on main. Keep the repository variable `AFX_PUBLISH` off by default. Configure GitHub environments `visual-studio-marketplace` and `open-vsx` for the main branch only. On both registries, restrict trust to `AgenticFlowX/agenticflowx`, workflow `publish-stores.yml` and the corresponding environment. Use [Microsoft trusted publishing](https://code.visualstudio.com/api/working-with-extensions/publishing-extension) and [Open VSX trusted publishers](https://github.com/eclipse-openvsx/openvsx/wiki/Trusted-Publishing).
+
+1. Choose **dry-run**. Download `verified-vsix` before it expires after 14 days. Verify `SHA256SUMS` against the run summary and inspect `release.json`. Install that file in a disposable editor profile and upgrade another from the previous stable package. Check activation and core skill discovery.
+2. Set `AFX_PUBLISH` to `live` for the authorised deployment. Choose **publish**, supplying the successful dry-run ID and the verified SHA-256. The workflow creates an annotated tag, checks the draft download, publishes GitHub and submits the same file to each store.
+3. Inspect both store results. Download and test the listed packages. Set the switch back to `off`. Disabling the switch prevents new promotions. Inspect running jobs separately.
+
+## Recover without rebuilding
+
+For an interrupted GitHub write, use **publish** with the original run ID and digest. Existing assets must match. If the candidate expires before tagging, repeat qualification. After tagging, recover the original files from the verified backup or draft. Never move a tag or replace an asset.
+
+After a timeout, inspect the publisher dashboard for a pending scan or rejected submission. Wait for processing to settle. If a destination is missing, select only that store and supply the original digest. A matching live download skips submission. A mismatch requires investigation and a reviewed higher patch. For manual recovery, verify the GitHub download against the original receipt, upload only the missing file, then reconcile the listing. Keep the previous stable VSIX for offline rollback.

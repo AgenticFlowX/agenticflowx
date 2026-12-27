@@ -92,9 +92,6 @@ pnpm clean              # Remove all build outputs + node_modules
 
 ## Maintainer: publishing
 
-Publishing is automated via CI on every release tag (`v*`). Manual steps:
-
-1. Merge the release PR created by release-please
-2. CI builds VSIX → publishes to VS Code Marketplace + OpenVSX + GitHub Release
-
-Required repo secrets: `VSCE_PAT`, `OVSX_PAT`
+Run `node scripts/release/plan.mjs` to preview the version from local history.
+Maintainers review a separate release PR and promote a verified VSIX through
+[Publish extension](docs/releasing.md). Neither a feature merge nor a tag publishes to a store.

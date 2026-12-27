@@ -5,54 +5,21 @@ status: Living
 owner: "@rixrix"
 version: "1.1"
 created_at: "2026-04-26T04:32:48.000Z"
-updated_at: "2026-05-17T09:04:20.000Z"
-tags: [ci, release, release-please, changelog, semver, changelogen]
+updated_at: "2026-12-27T04:45:32.000Z"
+tags: [ci, release, changelog, semver, changelogen]
 depends_on: [310-infra-build]
 ---
 
 # CI Release — Product Specification
 
-## References
-
-- **Architecture**: `.release-please-manifest.json`, `release-please-config.json`
-
----
-
-## Problem Statement
-
-Releases need an automated CHANGELOG and version bump driven by Conventional Commit history, without requiring manual version management.
-
----
-
 ## Requirements
 
-### Functional Requirements
+- **FR-1** Preview the next stable version from reachable release history without modifying the checkout. Read the extension manifest, never the workspace version.
+- **FR-2** Prepare one reviewable release PR per version. Restrict its changes to the manifest version, optional released skills pin and matching core resources, and the root changelog.
+- **FR-3** Verify the exact maintainer merge, main revision, Code QA jobs and CodeQL before handing off to [publication](../520-ci-publish/spec.md).
+- **FR-4** Breaking changes win over features, which win over fixes and performance improvements. Maintenance and plain reverts alone produce no release. A reviewed update to released core skills can align the extension with a newer upstream version.
+- **FR-5** Local preview reports eligible changes and ignored titles. Preserve curated notes and previous sections.
 
-| ID   | Requirement                                                                                                                                            | Priority  |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | --------- |
-| FR-1 | `release-please.yml` is triggered manually via `workflow_dispatch`; trigger is designed to be switched to `push: branches: [main]` for full automation | Must Have |
-| FR-2 | release-please v4 (config-file driven) opens or updates a release PR with CHANGELOG                                                                    | Must Have |
-| FR-3 | Merging the release PR creates a git tag and GitHub Release                                                                                            | Must Have |
-| FR-4 | Version follows semver derived from Conventional Commit types (`feat` = minor, `fix` = patch, `BREAKING CHANGE` = major)                               | Must Have |
-| FR-5 | Developer can preview the CHANGELOG locally via `pnpm changelog` (`changelogen --dry`) without any network access or token                             | Must Have |
+## Constraints
 
-### Non-Functional Requirements
-
-| ID    | Requirement                                                   | Target                   |
-| ----- | ------------------------------------------------------------- | ------------------------ |
-| NFR-1 | Release PR is idempotent — repeated pushes update the same PR | release-please behaviour |
-
----
-
-## Non-Goals
-
-- No package publishing (see `520-ci-publish`)
-- No pre-release channels
-
----
-
-## Dependencies
-
-- `310-infra-build` (version source in package.json)
-- `googleapis/release-please-action`
-- `changelogen` (local changelog preview, dev dependency)
+Keep the public extension ID stable. A PR head, bare title, tag or ordinary merge cannot authorise a release. Use the [maintainer runbook](../../releasing.md).

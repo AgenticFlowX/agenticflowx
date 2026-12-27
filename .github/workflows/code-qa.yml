@@ -73,6 +73,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Run unit tests via vitest workspace (excludes vscode-e2e)
         run: pnpm test:coverage
+      - run: node --test scripts/release/*.test.mjs
       - uses: actions/upload-artifact@v7
         if: always()
         with:
