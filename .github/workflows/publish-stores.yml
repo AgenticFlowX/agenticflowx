@@ -140,7 +140,7 @@ jobs:
         destination: ${{ fromJSON(inputs.mode == 'publish' && '["visual-studio-marketplace","open-vsx"]' || format('["{0}"]', inputs.mode)) }}
     environment: ${{ matrix.destination }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     permissions:
       contents: read
       id-token: write
