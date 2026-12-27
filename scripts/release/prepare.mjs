@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 
+import { hostDir, metadata, provenance } from "./blueprint.mjs";
 import { gh, main } from "./gate.mjs";
 import { git, preview, stable } from "./plan.mjs";
 
@@ -58,6 +59,14 @@ writeFileSync(
   "CHANGELOG.md",
   old.slice(0, index) + [heading, ...notes, old.slice(index)].join("\n\n"),
 );
-if (pin)
+if (pin) {
   execFileSync(process.execPath, ["apps/vscode/scripts/sync-skills.mjs"], { stdio: "inherit" });
+  const updated = provenance(
+    JSON.parse(readFileSync(metadata)),
+    readFileSync("apps/vscode/" + hostDir + "SKILL.md"),
+    readFileSync("apps/vscode/resources/skills/agenticflowx/afx-blueprint/SKILL.md"),
+    pin,
+  );
+  writeFileSync(metadata, JSON.stringify(updated, null, 2) + "\n");
+}
 console.log(plan.sha, plan.previous, next, pkg.afxSkillsPin);
