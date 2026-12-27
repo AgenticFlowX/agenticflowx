@@ -103,7 +103,7 @@ Do not auto-write massive multi-file refactors or implementations without a chec
 
 ### Next Command Suggestion (MANDATORY)
 
-Suggest one useful next action. For a user-facing change, use `../afx-help/references/product-quality.md` before the generic table. A green unit test alone cannot establish rendered quality. Respect required verification and unresolved findings before offering a walkthrough.
+**CRITICAL**: After EVERY `/afx-dev` action, suggest the most appropriate next command based on context:
 
 | Context                              | Suggested Next Command                       |
 | ------------------------------------ | -------------------------------------------- |
@@ -115,7 +115,18 @@ Suggest one useful next action. For a user-facing change, use `../afx-help/refer
 | After `test` (tests fail)            | `/afx-dev debug` to investigate failures     |
 | After `optimize` (optimization done) | `/afx-check path <path>` to verify           |
 
-Use a single sentence explaining the evidence and the next action. Avoid a fixed command menu.
+**Suggestion Format** (top 3 context-driven, bottom 2 static):
+
+```
+Next (ranked):
+
+1. /afx-check path <path> # Context-driven: Verify implementation works
+2. /afx-task verify <task-id> # Context-driven: Confirm task matches spec
+3. /afx-dev test <scope> # Context-driven: Run tests to validate
+   ──
+4. /afx-next # Re-orient after implementation
+5. /afx-session note "<note>" # Capture learnings before switching
+```
 
 ### Timestamp Format (MANDATORY)
 

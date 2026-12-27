@@ -1,7 +1,7 @@
 // @see docs/specs/520-ci-publish/spec.md [FR-1]
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { lstatSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
 import { readZipEntries } from "../legal/third-party-notices.mjs";
@@ -70,8 +70,16 @@ export function inspect(entries) {
   for (const path of entries.keys())
     assert(!/(^|\/)(\.\.|\.git|\.env|\.npmrc)(\/|$)|\.pem$|\.vsix$|^\/|\\/.test(path), path);
 }
+export function verifyInventory(dir, create) {
+  const files = readdirSync(dir).filter((name) => {
+    const stat = lstatSync(dir + "/" + name);
+    assert(stat.isFile(), name);
+    return name !== ".gitkeep" || stat.size !== 0;
+  });
+  assert.deepEqual(files.sort(), create ? [file] : names);
+}
 export function verify(dir = "bin", create = false) {
-  assert.deepEqual(readdirSync(dir).sort(), create ? [file] : names);
+  verifyInventory(dir, create);
   const bytes = readFileSync(dir + "/" + file);
   const sha256 = digest(bytes);
   inspect(readZipEntries(bytes));
